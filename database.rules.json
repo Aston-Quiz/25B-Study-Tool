@@ -1,0 +1,94 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "names": {
+      "$n": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.exists() && (!data.exists() || !root.child('u2').child(data.val()).exists())",
+        ".validate": "newData.isString() && newData.val().length < 40"
+      }
+    },
+    "ux": {
+      "$sec": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.exists() && (!data.exists() || !root.child('u2').child(data.val()).exists())",
+        ".validate": "newData.isString() && newData.val().length < 40"
+      }
+    },
+    "u2": {
+      "$pub": {
+        ".write": "auth != null && !newData.exists() && root.child('ut').child($pub).val() < now - 5184000000",
+        "$sec": {
+          ".read": "auth != null",
+          ".write": "auth != null && newData.exists() && (data.exists() || !data.parent().exists())",
+          ".validate": "newData.hasChildren(['iv','ct'])",
+          "iv": {
+            ".validate": "newData.isString() && newData.val().length < 64"
+          },
+          "ct": {
+            ".validate": "newData.isString() && newData.val().length < 400000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "ut": {
+      ".read": "auth != null",
+      "$pub": {
+        ".write": "auth != null && ((newData.val() === now && root.child('u2').child($pub).exists()) || (!newData.exists() && data.val() < now - 5184000000))",
+        ".validate": "newData.isNumber()"
+      }
+    },
+    "dev": {
+      "$pub": {
+        ".write": "auth != null && !newData.exists() && root.child('ut').child($pub).val() < now - 5184000000",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length < 40 && root.child('u2').child($pub).child(newData.val()).exists()"
+        }
+      }
+    },
+    "g2": {
+      "$gid": {
+        ".read": "auth != null",
+        "meta": {
+          ".write": "auth != null && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && !data.parent().child('m').exists()))",
+          ".validate": "newData.hasChildren(['c'])",
+          "c": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "m": {
+          "$mid": {
+            ".write": "auth != null && ((data.exists() && root.child('dev').child(data.child('o').val()).child(auth.uid).exists()) || (!data.exists() && newData.exists() && data.parent().parent().child('meta').exists() && root.child('dev').child(newData.child('o').val()).child(auth.uid).exists()) || (data.exists() && !newData.exists() && data.child('t').val() < now - 2592000000))",
+            ".validate": "newData.hasChildren(['o','t','iv','ct']) && (!data.exists() || newData.child('o').val() === data.child('o').val())",
+            "o": {
+              ".validate": "newData.isString() && newData.val().length < 40"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "iv": {
+              ".validate": "newData.isString() && newData.val().length < 64"
+            },
+            "ct": {
+              ".validate": "newData.isString() && newData.val().length < 24000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
