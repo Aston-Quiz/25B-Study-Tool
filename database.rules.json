@@ -117,6 +117,13 @@
         }
       }
     },
+    "qoff": {
+      ".read": "auth != null",
+      "$code": {
+        ".write": "auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
+        ".validate": "$code.matches(/^[A-Z]{1,2}[0-9]{2,3}$/) && newData.val() === now"
+      }
+    },
     "du": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
@@ -191,6 +198,16 @@
       }
     },
     "st": {
+      "s": {
+        ".read": "auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
+        "$day": {
+          ".write": "auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
+          ".validate": "$day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.hasChildren(['dev'])",
+          "$k": {
+            ".validate": "$k.matches(/^(dev|[am][0-9]{1,2})$/) && newData.isNumber() && newData.val() >= 0 && newData.val() < 100000000"
+          }
+        }
+      },
       "d": {
         ".read": "auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
         "$day": {

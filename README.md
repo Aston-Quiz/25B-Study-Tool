@@ -58,15 +58,17 @@ The app has an admin dashboard (Sync tab > Admin dashboard) that shows problem r
 To make yourself the admin:
 
 1. Publish the latest `database.rules.json`.
-2. In the app, sign in to your Sync Profile, then open Sync tab > Admin dashboard. It shows your admin ID.
+2. In the app, sign in to your Sync Profile. The Sync tab shows your **Profile ID** under your name; that is the admin ID.
 3. In the Firebase console, open Realtime Database > Data. Add a child named `admins`, and under it a child whose name is your admin ID and whose value is `true`.
-4. Reopen the dashboard. Any device signed in to that Sync Profile now has admin access. Delete the entry to remove access.
+4. Reload the app. An **Admin dashboard** link appears at the bottom of the Sync tab (only for admins). Any device signed in to that Sync Profile has admin access. Delete the entry to remove access.
+
+From a problem report, the admin can **hide the question while under review**. Hidden questions drop out of everyone's quizzes, exams, stats and group numbers until the admin shows them again (Hidden questions section of the dashboard).
 
 What gets collected:
 
 - **Problem reports** - sent when a user taps "Report a problem". They include the question, the kind of problem, the user's comment and (if they leave the box ticked) their username.
 - **Error reports** - a few per session when the app hits a JavaScript error, with the error message and where it happened.
-- **Usage** - one small entry per device per day: how many questions were answered in each class and minutes studied. No names, no answers. Entries older than 45 days are deleted when the admin opens the dashboard.
+- **Usage** - one small entry per device per day: how many questions were answered in each class and minutes studied. No names, no answers. When the admin opens the dashboard, each finished day is rolled up into one small summary, and the per-device entries are deleted after 35 days. The dashboard shows Today, 7 days, 30 days, 6 months, 12 months and All time from those summaries.
 
 ## Good to know
 

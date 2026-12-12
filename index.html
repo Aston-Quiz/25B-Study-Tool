@@ -532,6 +532,9 @@ li.cmd[hidden]{display:none}
 .admcard{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--surface-2)}
 .admmeta{display:flex;flex-direction:column;gap:2px}
 .admq{margin:0;font-size:.9rem}
+.admoff{border-color:var(--bad);box-shadow:inset 3px 0 0 var(--bad)}
+.admrange{flex-wrap:wrap}
+.admrange button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .admmsg{margin:0;white-space:pre-wrap;border-left:3px solid var(--accent);padding-left:8px}
 .admpre{margin:0;font-size:.72rem;max-height:140px;overflow:auto;white-space:pre-wrap;background:var(--surface);padding:8px;border-radius:8px}
 li.xtra{color:var(--fg);opacity:.92}
@@ -697,7 +700,7 @@ li.xtra{color:var(--fg);opacity:.92}
         <p class="hint">Already have a Sync Profile from another device? Enter the same username and password and tap Sign in.</p>
       </div>
       <div class="stack" id="pfIn" style="gap:10px" hidden>
-        <p id="pfWho" style="font-weight:600"></p>
+        <p id="pfWho" style="font-weight:600"></p><p class="hint" id="pfId"></p>
         <div class="row"><button class="btn primary" id="pfNow" type="button">Sync now</button><button class="btn quiet" id="pfOff" type="button">Sign out</button></div>
         <p class="hint">On your other devices, open the app and sign in with the same username and password.</p>
       </div>
@@ -722,6 +725,7 @@ li.xtra{color:var(--fg);opacity:.92}
     <div class="panel stack" id="admHead"></div>
     <div class="panel stack" id="admUsage" hidden></div>
     <div class="panel stack" id="admReports" hidden></div>
+    <div class="panel stack" id="admHidden" hidden></div>
     <div class="panel stack" id="admErrors" hidden></div>
   </section>
 
@@ -890,7 +894,8 @@ function own(o, k){ return o != null && Object.prototype.hasOwnProperty.call(o, 
 function hid(s){ var h = 5381; for(var i=0;i<s.length;i++){ h = ((h<<5) + h + s.charCodeAt(i)) | 0; } return (h>>>0).toString(36); }
 var ALLBANK = QDATA.map(function(o){ o.id = hid(o.k); o.l = 1; o.x = 0; o.cr = 0; o.e = o.e || ""; o.s = o.s || ""; o.dp = null; o.os = [0,0,0,0]; o.w = []; o.c = answerText(o); return o; });
 var BANK = ALLBANK;
-function applySet(){ BANK = ALLBANK.filter(function(q){ return q.d === store.set && (store.extra || !q.og); }); }
+function qOff(q){ return !!(store.qoff && store.qoff[q.code]); }
+function applySet(){ BANK = ALLBANK.filter(function(q){ return q.d === store.set && (store.extra || !q.og) && !qOff(q); }); }
 function withAll(fn){ var b = BANK; BANK = ALLBANK; try{ return fn(); } finally { BANK = b; } }
 var BYCODE = {}; ALLBANK.forEach(function(q){ BYCODE[q.code] = q; });
 var BYID = Object.create(null); ALLBANK.forEach(function(q){ BYID[q.id] = q; });
@@ -937,7 +942,7 @@ function load(){
     var raw = localStorage.getItem(KEY);
     if(raw){
       var p = JSON.parse(raw);
-      if(p && p.stats && p.rec){ ["stats","rec","tick","domains","len","mode","diff","theme","size","flags","time","fb","groups","terms","deepOpen","focus","fdir","flen","acr","dev","devTime","epoch","gts","profile","time","fbk","auth","reg","inv","sweptAt","upg","saved","deck","pdir","accent","noMath","set","picked","extra","leftAt","share","shts","profRev","profHash","nameChk","gsweep","att","cs","us"].forEach(function(k){ if(own(p, k)){ if(k === "groups" || k === "gts" || k === "leftAt"){ store.cg[1][k] = p[k]; } else store[k] = p[k]; } });
+      if(p && p.stats && p.rec){ ["stats","rec","tick","domains","len","mode","diff","theme","size","flags","time","fb","groups","terms","deepOpen","focus","fdir","flen","acr","dev","devTime","epoch","gts","profile","time","fbk","auth","reg","inv","sweptAt","upg","saved","deck","pdir","accent","noMath","set","picked","extra","leftAt","share","shts","profRev","profHash","nameChk","gsweep","att","cs","us","qoff","adminOk"].forEach(function(k){ if(own(p, k)){ if(k === "groups" || k === "gts" || k === "leftAt"){ store.cg[1][k] = p[k]; } else store[k] = p[k]; } });
       if(p.cg && typeof p.cg === "object") store.cg = p.cg; }
     }
   }catch(e){}
@@ -1000,7 +1005,7 @@ function $(id){ return document.getElementById(id); }
 function el(tag, cls, text){ var n = document.createElement(tag); if(cls) n.className = cls; if(text !== undefined) n.textContent = text; return n; }
 function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function pct(r,t){ return t ? Math.round(r/t*100) : 0; }
-function setCount(d){ return ALLBANK.filter(function(q){ return q.d === d && (store.extra || !q.og); }).length; }
+function setCount(d){ return ALLBANK.filter(function(q){ return q.d === d && (store.extra || !q.og) && !qOff(q); }).length; }
 function poolFor(domains){ return BANK.filter(function(q){ return q.d === store.set && !(store.noMath && q.mt); }); }
 function poolForOld(domains){ return BANK.filter(function(q){ return domains.indexOf(q.d) >= 0 && (store.focus === "all" || (store.focus === "ess" && q.x) || (store.focus === "cr" && q.cr)) && !(store.noMath && q.mt); }); }
 function missedList(){ return BANK.filter(function(q){ var r = store.rec[q.id]; return r && r.w; }); }
@@ -1231,7 +1236,7 @@ function renderPick(){
   $("subline").textContent = "Choose a course to start";
   var g = $("pickGrid"); g.textContent = "";
   CIDS.forEach(function(d){
-    var qs = ALLBANK.filter(function(q){ return q.d === d && !q.og; });
+    var qs = ALLBANK.filter(function(q){ return q.d === d && !q.og && !qOff(q); });
     var ms = qs.filter(function(q){ var r = store.rec[q.id]; return r && r.s >= 2 && !r.w; }).length;
     var st = store.stats[d] || {r:0,t:0};
     var last = store.picked && store.set === d;
@@ -2200,6 +2205,11 @@ var RULES = {rules:{
     "r":{".write":"auth != null && auth.uid === $uid", ".validate":"newData.val() === now"},
     "e":{".write":"auth != null && auth.uid === $uid", ".validate":"newData.val() === now"},
     "$other":{".validate":false}}},
+  "qoff":{
+    ".read":"auth != null",
+    "$code":{
+      ".write":"auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
+      ".validate":"$code.matches(/^[A-Z]{1,2}[0-9]{2,3}$/) && newData.val() === now"}},
   "du":{"$uid":{
     ".read":"auth != null && auth.uid === $uid",
     ".write":"auth != null && auth.uid === $uid",
@@ -2232,7 +2242,13 @@ var RULES = {rules:{
       "w":{".validate":"newData.isString() && newData.val().length <= 12"},
       "v":{".validate":"newData.isString() && newData.val().length <= 16"},
       "$other":{".validate":false}}},
-  "st":{"d":{
+  "st":{"s":{
+    ".read":"auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
+    "$day":{
+      ".write":"auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
+      ".validate":"$day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.hasChildren(['dev'])",
+      "$k":{".validate":"$k.matches(/^(dev|[am][0-9]{1,2})$/) && newData.isNumber() && newData.val() >= 0 && newData.val() < 100000000"}}},
+  "d":{
     ".read":"auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
     "$day":{
       ".write":"auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true && !newData.exists()",
@@ -2461,7 +2477,8 @@ function syncNote(t){ var n = $("syncNotice"); n.textContent = ""; if(t){ n.appe
 function renderProfile(){
   var p = store.profile;
   $("pfOut").hidden = !!p; $("pfIn").hidden = !p;
-  $("adminLinkWrap").hidden = !(p && hasServer());
+  $("adminLinkWrap").hidden = !(p && hasServer() && store.adminOk === p.pub);
+  if(p && $("pfId")) $("pfId").textContent = "Profile ID: " + p.pub;
   if(p) $("pfWho").textContent = "Signed in as " + p.name + (p.at ? " · last synced " + new Date(p.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) : "");
   renderShare(); renderAccents();
   if(!p && !hasServer() && !$("pfMsg").textContent) pmsg("Sync is not set up in this copy of the app yet. Everything else works without it.", false);
@@ -2556,8 +2573,9 @@ async function profileEnter(mode){
       p = {name:name, sec:dk.id, key:dk.key, pub:ptr};
       store.profile = p;
     }
-    store.reg = ""; save();
+    store.reg = ""; store.adminOk = ""; save();
     $("pfPass").value = ""; hidePasswords();
+    setTimeout(function(){ checkAdmin(); }, 1500);
     await syncProfile(true);
     if(!store.profile) return;
     pmsg(mode === "create" ? "Sync Profile created. Sign in with the same username and password on your other devices." : "Signed in. Your progress is merged.", false);
@@ -2627,15 +2645,17 @@ async function startup(){
     }
   }catch(e){}
   swept = true;
+  loadQoff();
   await syncProfile(true);
   freshOpen = false;
+  checkAdmin();
   if(!store.profile) syncAll(true);
   renderCurrent();
 }
 var pendingNote = "";
 
 /* ----- group stats ----- */
-function withCourse(c, fn){ var b = BANK; BANK = ALLBANK.filter(function(q){ return q.d === c && !q.og; }); try{ return fn(); } finally { BANK = b; } }
+function withCourse(c, fn){ var b = BANK; BANK = ALLBANK.filter(function(q){ return q.d === c && !q.og && !qOff(q); }); try{ return fn(); } finally { BANK = b; } }
 function courseTime(c){ var s = 0; for(var k in store.devTime){ if(timeCourse(k) === c) s += store.devTime[k] || 0; } return s; }
 function myPayload(user, c){ return withCourse(c, function(){ return myPayload0(user, c); }); }
 function myPayload0(user, c){
@@ -3396,73 +3416,185 @@ function openReport(o){
   };
 }
 
+/* ---------- questions hidden while under review ---------- */
+async function loadQoff(){
+  if(!hasServer()) return;
+  try{
+    var o = await fbCall("qoff", "GET") || {}, n = {};
+    Object.keys(o).forEach(function(k){ if(/^[A-Z]{1,2}[0-9]{2,3}$/.test(k)) n[k] = 1; });
+    var changed = JSON.stringify(n) !== JSON.stringify(store.qoff || {});
+    store.qoff = n; save();
+    if(changed){ applySet(); if(cur === "home" || cur === "pick" || cur === "stats") renderCurrent(); }
+  }catch(e){}
+}
+setInterval(function(){ if(document.visibilityState === "visible") loadQoff(); }, 30 * 60000);
+async function setQoff(code, on){
+  if(on) await fbCall("qoff/" + code, "PUT", SV); else await fbCall("qoff/" + code, "DELETE");
+  if(!store.qoff) store.qoff = {};
+  if(on) store.qoff[code] = 1; else delete store.qoff[code];
+  save(); applySet();
+}
+
+/* ---------- admin access check (the link only shows for admins) ---------- */
+async function checkAdmin(){
+  var p = store.profile;
+  if(!p || !hasServer()){ store.adminOk = ""; return false; }
+  try{ await ensureDev(); var ok = (await fbCall("admins/" + p.pub, "GET")) === true; store.adminOk = ok ? p.pub : ""; save(); }
+  catch(e){ return store.adminOk === p.pub; }
+  if($("adminLinkWrap")) $("adminLinkWrap").hidden = store.adminOk !== p.pub;
+  return store.adminOk === p.pub;
+}
+
 /* ---------- admin dashboard ---------- */
 function fmtWhen(t){ var d = new Date(t); return d.toLocaleDateString([], {month:"short", day:"numeric"}) + " " + d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}); }
 function dayAgo(n){ return new Date(Date.now() - n * 86400000).toISOString().slice(0, 10); }
+/* ---------- usage over time ---------- */
+var ADM_RANGES = [["day","Today"],["week","7 days"],["month","30 days"],["6m","6 months"],["year","12 months"],["all","All time"]];
+var admRange = "week", admRaw = {}, admSums = null;
+function paintRangeButtons(seg){ var bs = seg.querySelectorAll("button"); for(var i = 0; i < bs.length; i++){ var on = bs[i].dataset.r === admRange; bs[i].classList.toggle("on", on); bs[i].setAttribute("aria-pressed", on ? "true" : "false"); } }
+function summarizeDay(dd){
+  var s = {dev:0};
+  Object.keys(dd || {}).forEach(function(uid){ var x = dd[uid] || {}; s.dev++; Object.keys(x).forEach(function(k){ if(/^[am][0-9]{1,2}$/.test(k)) s[k] = (s[k] || 0) + (+x[k] || 0); }); });
+  return s;
+}
+async function rollupUsage(){
+  var raw = await fbQuery("st/d", "shallow=true").catch(function(){ return {}; }) || {};
+  admSums = await fbCall("st/s", "GET").catch(function(){ return {}; }) || {};
+  var today = dayAgo(0), keep = dayAgo(35), keys = Object.keys(raw).sort();
+  for(var i = 0; i < keys.length; i++){
+    var dk = keys[i];
+    if(dk >= today || admSums[dk]) continue;
+    var dd = admRaw[dk] || await fbCall("st/d/" + dk, "GET").catch(function(){ return null; });
+    if(!dd) continue;
+    admRaw[dk] = dd; var s = summarizeDay(dd);
+    try{ await fbCall("st/s/" + dk, "PUT", s); admSums[dk] = s; }catch(e){}
+  }
+  for(var j = 0; j < keys.length; j++){ if(keys[j] < keep && admSums[keys[j]]) fbCall("st/d/" + keys[j], "DELETE").catch(function(){}); }
+}
+async function rawDay(dk){ if(!admRaw[dk]) admRaw[dk] = await fbCall("st/d/" + dk, "GET").catch(function(){ return {}; }) || {}; return admRaw[dk]; }
+function addInto(t, s){ Object.keys(s).forEach(function(k){ if(k !== "dev") t[k] = (t[k] || 0) + (+s[k] || 0); }); }
+function fmtHours(m){ var h = m / 60; return h >= 100 ? Math.round(h).toLocaleString() : h.toFixed(1); }
+async function showUsage(box){
+  box.textContent = ""; box.appendChild(el("p","sub","Loading..."));
+  var today = dayAgo(0), r = admRange, nDays = {day:1, week:7, month:30, "6m":182, year:365}[r] || null;
+  var sums = admSums || {}, first = Object.keys(sums).sort()[0] || today;
+  if(!nDays){ var d0 = new Date(first + "T12:00:00Z"); nDays = Math.max(1, Math.round((Date.now() - d0.getTime()) / 86400000) + 1); }
+  var days = [], uniq = null;
+  if(r === "day" || r === "week"){
+    uniq = {};
+    for(var i = nDays - 1; i >= 0; i--){
+      var dk = dayAgo(i), dd = await rawDay(dk), s = summarizeDay(dd);
+      Object.keys(dd).forEach(function(u){ uniq[u] = 1; });
+      days.push({d:dk, s:s, today:dk === today, dd:dd});
+    }
+  } else {
+    var todayRaw = await rawDay(today);
+    for(var k = nDays - 1; k >= 0; k--){ var dk2 = dayAgo(k); days.push({d:dk2, s:dk2 === today ? summarizeDay(todayRaw) : (sums[dk2] || {dev:0}), today:dk2 === today}); }
+    days = days.filter(function(x){ return x.d >= first; });   /* don't average over days before usage tracking started */
+  }
+  /* totals */
+  var tot = {}, peak = 0, sumDev = 0, activeDays = 0;
+  days.forEach(function(x){ addInto(tot, x.s); peak = Math.max(peak, x.s.dev || 0); sumDev += x.s.dev || 0; if(x.s.dev) activeDays++; });
+  var mins = 0; Object.keys(tot).forEach(function(k){ if(k[0] === "m") mins += tot[k]; });
+  box.textContent = "";
+  var tiles = el("div","tiles admtiles");
+  var tl = [];
+  if(r === "day"){
+    var nowN = 0; Object.keys(days[0].dd || {}).forEach(function(u){ if(+days[0].dd[u].t > Date.now() - 15 * 60000) nowN++; });
+    tl.push([nowN, "Active in last 15 min"], [days[0].s.dev || 0, "Devices today"]);
+  } else if(uniq){ tl.push([Object.keys(uniq).length, "Different devices"], [Math.round(sumDev / days.length), "Average per day"]); }
+  else { tl.push([Math.round(sumDev / Math.max(1, days.length)), "Average devices per day"], [peak, "Busiest day"]); }
+  CIDS.forEach(function(c){ tl.push([(tot["a" + c] || 0).toLocaleString(), SHORT[c] + " answers"]); });
+  tl.push([fmtHours(mins), "Study hours"]);
+  tl.forEach(function(t){ var d = el("div","tile"); d.appendChild(el("b","",String(t[0]))); d.appendChild(el("span","",t[1])); tiles.appendChild(d); });
+  box.appendChild(tiles);
+  if(r === "day"){ box.appendChild(el("p","hint","Today so far. Numbers update when devices check in (about every 5 minutes while in use).")); return; }
+  /* buckets: daily up to 30 days, weekly for 6 months, monthly beyond */
+  var buckets = [];
+  if(nDays <= 31){ days.forEach(function(x){ buckets.push({label:new Date(x.d + "T12:00:00Z").toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"}), list:[x]}); }); }
+  else if(r === "6m"){ for(var w = 0; w < days.length; w += 7){ var ch = days.slice(w, w + 7); buckets.push({label:"Week of " + new Date(ch[0].d + "T12:00:00Z").toLocaleDateString([], {month:"short", day:"numeric"}), list:ch}); } }
+  else { var bm = {}; days.forEach(function(x){ var m = x.d.slice(0, 7); (bm[m] || (bm[m] = [])).push(x); }); Object.keys(bm).sort().forEach(function(m){ buckets.push({label:new Date(m + "-15T12:00:00Z").toLocaleDateString([], {month:"long", year:"numeric"}), list:bm[m]}); }); }
+  var maxDev = 1; buckets.forEach(function(b){ b.t = {}; b.dev = 0; b.list.forEach(function(x){ addInto(b.t, x.s); b.dev += x.s.dev || 0; }); b.avg = b.dev / b.list.length; if(b.avg > maxDev) maxDev = b.avg; });
+  var tbl = el("table","admtbl"), hr = el("tr","");
+  [nDays <= 31 ? "Day" : r === "6m" ? "Week" : "Month", nDays <= 31 ? "Devices" : "Devices / day"].concat(CIDS.map(function(c){ return SHORT[c] + " answers"; })).concat(["Study hours"]).forEach(function(h){ hr.appendChild(el("th","",h)); });
+  tbl.appendChild(hr);
+  buckets.slice().reverse().forEach(function(b){
+    var tr = el("tr",""); tr.appendChild(el("td","", b.label));
+    var td = el("td","admbar"), bar = el("span","admfill"); bar.style.width = Math.round(100 * b.avg / maxDev) + "%"; td.appendChild(bar); td.appendChild(el("b","", nDays <= 31 ? String(b.dev) : b.avg.toFixed(b.avg < 10 ? 1 : 0))); tr.appendChild(td);
+    CIDS.forEach(function(c){ tr.appendChild(el("td","", (b.t["a" + c] || 0).toLocaleString())); });
+    var mm = 0; Object.keys(b.t).forEach(function(k){ if(k[0] === "m") mm += b.t[k]; }); tr.appendChild(el("td","", fmtHours(mm)));
+    tbl.appendChild(tr);
+  });
+  var wrap = el("div","admscroll"); wrap.appendChild(tbl); box.appendChild(wrap);
+  box.appendChild(el("p","hint", (uniq ? "Different devices counts each device once across the whole range. " : "For longer ranges the app keeps one small summary per day, so it shows daily averages instead of counting each device once. ") + "Each finished day is summarized when you open this dashboard; detailed per-device entries are deleted after 35 days."));
+}
+function paintHidden(){
+  var box = $("admHidden"); if(!box) return;
+  var codes = Object.keys(store.qoff || {}).sort();
+  box.hidden = false; box.textContent = "";
+  box.appendChild(el("h2","","Hidden questions"));
+  box.appendChild(el("p","hint","Hidden questions don't appear in anyone's quizzes, exams, stats or group numbers until you show them again."));
+  if(!codes.length){ box.appendChild(el("p","sub","No questions are hidden.")); return; }
+  codes.forEach(function(code){
+    var q = BYCODE[code], row = el("div","admcard admoff");
+    row.appendChild(el("p","admq", code + (q ? ": " + q.q.replace(/\s+/g, " ").slice(0, 160) : " (no longer in the app)")));
+    var b = el("button","btn","Show question again"); b.type = "button";
+    b.onclick = async function(){ b.disabled = true; try{ await setQoff(code, false); paintHidden(); renderAdminCardsQuiet(); }catch(e){ b.disabled = false; b.textContent = "Could not change"; } };
+    row.appendChild(b); box.appendChild(row);
+  });
+}
+function renderAdminCardsQuiet(){
+  var bs = document.querySelectorAll("#admReports [data-code]");
+  for(var i = 0; i < bs.length; i++){ var on = !!(store.qoff && store.qoff[bs[i].dataset.code]); bs[i].textContent = on ? "Show question again" : "Hide question while under review"; bs[i].classList.toggle("primary", !on); bs[i].closest(".admcard").classList.toggle("admoff", on); }
+}
 async function renderAdmin(){
-  var head = $("admHead"); ["admUsage","admReports","admErrors"].forEach(function(id){ $(id).hidden = true; });
+  var head = $("admHead"); ["admUsage","admReports","admHidden","admErrors"].forEach(function(id){ $(id).hidden = true; });
   head.textContent = "";
   if(!hasServer()){ head.appendChild(el("p","sub","Sync is not set up in this copy of the app.")); return; }
   if(!store.profile){ head.appendChild(el("p","sub","Sign in to your Sync Profile on the Sync tab first.")); return; }
   head.appendChild(el("p","sub","Checking admin access..."));
-  var isAdmin = false;
-  try{ await ensureDev(true); isAdmin = (await fbCall("admins/" + store.profile.pub, "GET")) === true; }catch(e){}
+  try{ await ensureDev(true); }catch(e){}
+  var isAdmin = await checkAdmin();
   head.textContent = "";
   if(!isAdmin){
-    head.appendChild(el("h2","","Set up admin access"));
-    head.appendChild(el("p","sub","This Sync Profile is not an admin yet. Only someone with access to the Firebase console can make it one."));
-    var ol = el("ol","admsteps");
-    ["Publish the latest database.rules.json (Firebase console > Realtime Database > Rules).",
-     "Go to Realtime Database > Data. Hover over the top line and tap +.",
-     "Name: admins. Leave the value empty and tap + next to it to add a child.",
-     "Child name: the admin ID below. Value: true (no quotes). Tap Add.",
-     "Come back here and reopen the dashboard."].forEach(function(t){ ol.appendChild(el("li","",t)); });
-    head.appendChild(ol);
-    var idRow = el("div","row"); var code = el("code","admid", store.profile.pub); idRow.appendChild(el("span","label","Your admin ID: ")); idRow.appendChild(code);
-    var cp = el("button","btn","Copy"); cp.type = "button"; cp.onclick = function(){ try{ navigator.clipboard.writeText(store.profile.pub); cp.textContent = "Copied"; }catch(e){} }; idRow.appendChild(cp);
-    head.appendChild(idRow);
-    head.appendChild(el("p","hint","Any device signed in to this Sync Profile will then have admin access. To remove access, delete the entry in admins."));
+    head.appendChild(el("h2","","No admin access"));
+    head.appendChild(el("p","sub","This account doesn't have admin access."));
     return;
   }
+  await loadQoff();
   var top = el("div","qhead"); top.appendChild(el("h2","","Overview")); var rf = el("button","btn","Refresh"); rf.type = "button"; rf.onclick = renderAdmin; top.appendChild(rf); head.appendChild(top);
   var tiles = el("div","tiles admtiles"); head.appendChild(tiles);
   head.appendChild(el("p","hint","Counts are per device or browser, not per person, and only include devices that can reach the server. Firebase's own usage page shows downloads and storage: Firebase console > Realtime Database > Usage."));
   var since = dayAgo(13), now = Date.now();
   var res = await Promise.all([
-    fbQuery("st/d", 'orderBy="$key"&startAt="' + since + '"').catch(function(){ return null; }),
+    fbCall("st/d/" + dayAgo(0), "GET").catch(function(){ return null; }),
     fbCall("reports", "GET").catch(function(){ return null; }),
     fbCall("errs", "GET").catch(function(){ return null; }),
     fbQuery("ut", "shallow=true").catch(function(){ return null; }),
     fbQuery("g2", "shallow=true").catch(function(){ return null; }),
-    fbQuery("st/d", "shallow=true").catch(function(){ return null; })
+    Promise.resolve(null)
   ]);
-  var days = res[0] || {}, reports = res[1] || {}, errs = res[2] || {}, profs = res[3] || {}, groups = res[4] || {}, alld = res[5] || {};
+  var days = {}; days[dayAgo(0)] = res[0] || {}; admRaw[dayAgo(0)] = days[dayAgo(0)];
+  var reports = res[1] || {}, errs = res[2] || {}, profs = res[3] || {}, groups = res[4] || {}, alld = res[5] || {};
   var today = days[dayAgo(0)] || {}, activeNow = 0;
   Object.keys(today).forEach(function(k){ if(+today[k].t > now - 15 * 60000) activeNow++; });
   [[activeNow, "Active in last 15 min"], [Object.keys(today).length, "Active today"], [Object.keys(profs).length, "Sync Profiles"], [Object.keys(groups).length, "Study groups"],
    [Object.keys(reports).length, "Open reports"], [Object.keys(errs).length, "Error reports"]].forEach(function(t){
     var d = el("div","tile"); d.appendChild(el("b","",String(t[0]))); d.appendChild(el("span","",t[1])); tiles.appendChild(d);
   });
-  /* usage by day */
-  var us = $("admUsage"); us.hidden = false; us.textContent = ""; us.appendChild(el("h2","","Usage, last 14 days"));
-  var rows = [], maxDev = 1;
-  for(var i = 13; i >= 0; i--){
-    var dk = dayAgo(i), dd = days[dk] || {}, r = {d:dk, dev:0, a:{}, m:{}};
-    Object.keys(dd).forEach(function(uid){ var x = dd[uid] || {}; r.dev++; Object.keys(x).forEach(function(k){ var mm = /^([am])(\d+)$/.exec(k); if(mm){ var b = r[mm[1]]; b[mm[2]] = (b[mm[2]] || 0) + (+x[k] || 0); } }); });
-    rows.push(r); if(r.dev > maxDev) maxDev = r.dev;
-  }
-  var tbl = el("table","admtbl"), hr = el("tr","");
-  ["Day","Devices"].concat(CIDS.map(function(c){ return SHORT[c] + " answers"; })).concat(["Study hours"]).forEach(function(h){ hr.appendChild(el("th","",h)); });
-  tbl.appendChild(hr);
-  rows.slice().reverse().forEach(function(r){
-    var tr = el("tr",""), d0 = new Date(r.d + "T12:00:00Z");
-    tr.appendChild(el("td","", d0.toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"})));
-    var td = el("td","admbar"), bar = el("span","admfill"); bar.style.width = Math.round(100 * r.dev / maxDev) + "%"; td.appendChild(bar); td.appendChild(el("b","",String(r.dev))); tr.appendChild(td);
-    CIDS.forEach(function(c){ tr.appendChild(el("td","", String(r.a[c] || 0))); });
-    var mins = 0; Object.keys(r.m).forEach(function(c){ mins += r.m[c]; }); tr.appendChild(el("td","", (mins / 60).toFixed(1)));
-    tbl.appendChild(tr);
+  /* usage over time */
+  var us = $("admUsage"); us.hidden = false; us.textContent = "";
+  var uh = el("div","qhead"); uh.appendChild(el("h2","","Usage")); us.appendChild(uh);
+  var seg = el("div","seg admrange"); seg.setAttribute("role","group"); seg.setAttribute("aria-label","Time range"); us.appendChild(seg);
+  var ubody = el("div","stack"); us.appendChild(ubody);
+  ADM_RANGES.forEach(function(r){
+    var b = el("button","", r[1]); b.type = "button"; b.dataset.r = r[0];
+    b.onclick = function(){ admRange = r[0]; paintRangeButtons(seg); showUsage(ubody); };
+    seg.appendChild(b);
   });
-  var wrap = el("div","admscroll"); wrap.appendChild(tbl); us.appendChild(wrap);
+  paintRangeButtons(seg);
+  ubody.appendChild(el("p","sub","Loading usage..."));
+  rollupUsage().then(function(){ showUsage(ubody); }).catch(function(){ showUsage(ubody); });
   /* reports */
   var rp = $("admReports"); rp.hidden = false; rp.textContent = "";
   var rh = el("div","qhead"); rh.appendChild(el("h2","","Problem reports")); rp.appendChild(rh);
@@ -3477,10 +3609,19 @@ async function renderAdmin(){
       card.appendChild(el("p","hint", "Current answer: " + answerText(q)));
     } else if(r.q) card.appendChild(el("p","hint","Question " + r.q + " (no longer in the app)"));
     if(r.m) card.appendChild(el("p","admmsg", r.m));
+    var brow = el("div","row");
+    if(q){
+      var hid = el("button","btn",""); hid.type = "button"; hid.dataset.code = q.code;
+      var paint = function(){ var on = !!(store.qoff && store.qoff[q.code]); hid.textContent = on ? "Show question again" : "Hide question while under review"; hid.classList.toggle("primary", !on); card.classList.toggle("admoff", on); };
+      paint();
+      hid.onclick = async function(){ hid.disabled = true; try{ await setQoff(q.code, !(store.qoff && store.qoff[q.code])); paint(); paintHidden(); }catch(e){ hid.textContent = "Could not change"; } hid.disabled = false; };
+      brow.appendChild(hid);
+    }
     var btn = el("button","btn","Mark resolved"); btn.type = "button";
     btn.onclick = async function(){ btn.disabled = true; try{ await fbCall("reports/" + id, "DELETE"); card.remove(); }catch(e){ btn.disabled = false; btn.textContent = "Could not remove"; } };
-    card.appendChild(btn); rp.appendChild(card);
+    brow.appendChild(btn); card.appendChild(brow); rp.appendChild(card);
   });
+  paintHidden();
   /* errors */
   var er = $("admErrors"); er.hidden = false; er.textContent = "";
   var eh = el("div","qhead"); eh.appendChild(el("h2","","Error reports")); er.appendChild(eh);
@@ -3495,9 +3636,7 @@ async function renderAdmin(){
     er.appendChild(card);
   });
   if(em.length){ var clr = el("button","btn","Clear all error reports"); clr.type = "button"; clr.onclick = async function(){ clr.disabled = true; try{ await fbCall("errs", "DELETE"); renderAdmin(); }catch(e){ clr.disabled = false; } }; er.appendChild(clr); }
-  /* housekeeping: drop usage days older than 45 days */
-  var cut = dayAgo(45);
-  Object.keys(alld).forEach(function(dk){ if(dk < cut) fbCall("st/d/" + dk, "DELETE").catch(function(){}); });
+  /* raw days are summarized and cleaned up by rollupUsage() */
 }
 
 /* ---------- Study time (counts only while you are actively working on a quiz or cards) ---------- */
