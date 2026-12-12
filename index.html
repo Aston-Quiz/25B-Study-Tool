@@ -1339,7 +1339,7 @@ function renderStats(){
   $("savedText").textContent = sids.length ? sids.length + (sids.length === 1 ? " question is" : " questions are") + " on your review list. Tap Save on any question to add or remove it." : "Your review list is empty. Tap Save in the top corner of any question to add it here for personal review.";
   $("savedGo").disabled = !sids.length; $("savedClear").hidden = !sids.length;
   var fids = Object.keys(store.flags);
-  $("flagPanel").hidden = !fids.length;
+  $("flagPanel").hidden = true;
   $("flagText").textContent = fids.length + (fids.length === 1 ? " question is" : " questions are") + " reported as having a problem. Copy the list (it includes each question's code) and send it to whoever maintains this app.";
   $("reset").textContent = "Reset " + SHORT[store.set] + " progress";
   $("resetHint").textContent = store.profile ? "Reset also clears your synced copy on every device." : "Saved on this device only unless you set up sync.";
@@ -1780,10 +1780,7 @@ function showAnswered(e, fresh){
   var onb = optNotes(q, e); if(onb) fb.appendChild(onb);
   var rpb = el("button","linkbtn rplink"); rpb.type = "button"; rpb.textContent = "Report a problem with this question"; rpb.onclick = function(){ openReport({q:q}); }; fb.appendChild(rpb);
   var tp = el("p","topic"); tp.appendChild(document.createTextNode("Topic: " + q.t + " · " + (q.og ? "Original practice question" : DOMAINS[q.d] + " #" + q.num) + " · "));
-  var fl = el("button","linkbtn"); fl.type = "button";
-  var setFl = function(){ fl.textContent = store.flags[q.id] ? "Reported (tap to undo)" : "Report a problem"; };
-  setFl(); fl.onclick = function(){ if(store.flags[q.id]) delete store.flags[q.id]; else store.flags[q.id] = 1; save(); setFl(); };
-  tp.appendChild(fl); fb.appendChild(tp);
+  tp.textContent = tp.textContent.replace(/ · $/, ""); fb.appendChild(tp);
   $("fbArea").textContent = ""; $("fbArea").appendChild(fb);
   if(fresh){ nb.focus(); fb.scrollIntoView({block:"nearest", behavior:"smooth"}); }
 }
