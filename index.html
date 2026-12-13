@@ -931,6 +931,12 @@ code.cmd.nw{white-space:nowrap}
       <div class="row"><button class="btn" id="gRefresh" type="button">Refresh</button><button class="btn primary" id="gInvite" type="button">Copy invite link</button><button class="btn" id="gQRBtn" type="button">Show QR code</button></div>
       <div class="qrbox" id="gQR" hidden><div id="gQRImg"></div><p class="hint">Friends scan this with their phone camera to open the app with the group name and password filled in.</p></div>
       <p class="hint">The invite link fills in the server, group name and password for whoever opens it. Anyone with the link can join.</p>
+      <div class="stack renamebox" style="gap:8px">
+        <span class="label">Your username</span>
+        <p class="hint" id="gMeLine"></p>
+        <div class="row"><input id="gRename" type="text" maxlength="20" placeholder="New username" autocomplete="off" aria-label="New username" style="flex:1;min-width:0"><button class="btn" id="gRenameBtn" type="button">Change</button></div>
+        <p class="hint" id="gRenameMsg"></p>
+      </div>
       <div class="leavebar"><button class="linkbtn leave" id="gLeave" type="button">Leave group</button><p class="hint">Groups with no activity from anyone for 30 days are deleted.</p></div>
     </div>
   </section>
@@ -2899,9 +2905,9 @@ function renderShare(){
 /* ----- profile snapshot and merge ----- */
 function snapshot(){
   var g = store.cg[CIDS[0]].groups[0] || null, cgs = {};
-  CIDS.forEach(function(c){ var x = store.cg[c].groups[0] || null; cgs[c] = {group:x ? {name:x.name, pass:x.pass || "", gid:x.gid, key:x.key, mid:x.mid, user:x.user, v:2} : null, gts:store.cg[c].gts, leftAt:store.cg[c].leftAt}; });
+  CIDS.forEach(function(c){ var x = store.cg[c].groups[0] || null; cgs[c] = {group:x ? {name:x.name, pass:x.pass || "", gid:x.gid, key:x.key, mid:x.mid, user:x.user, rn:+x.rn || 0, v:2} : null, gts:store.cg[c].gts, leftAt:store.cg[c].leftAt}; });
   return {cg:cgs, cs:(store.cs && store.cs.v ? store.cs : {v:store.set, at:0}),v:2, epoch:store.epoch, rec:store.rec, tick:store.tick, dev:store.devTime, acr:store.acr, flags:store.flags, saved:store.saved, gts:store.cg[CIDS[0]].gts, share:store.share, shts:store.shts,
-    group: g ? {name:g.name, pass:g.pass || "", gid:g.gid, key:g.key, mid:g.mid, user:g.user, v:2} : null};
+    group: g ? {name:g.name, pass:g.pass || "", gid:g.gid, key:g.key, mid:g.mid, user:g.user, rn:+g.rn || 0, v:2} : null};
 }
 function safeNum(x){ x = +x; return isFinite(x) && x >= 0 ? Math.floor(x) : 0; }
 function cleanRec(r){ return r && typeof r === "object" && isFinite(r.n) ? {n:safeNum(r.n), c:safeNum(r.c), s:safeNum(r.s), w:r.w ? 1 : 0, l:safeNum(r.l)} : null; }
@@ -2946,7 +2952,7 @@ function mergeRemote(o){
     var gts = safeNum(rs.gts), rg = rs.group;
     var adopt = !slot.groups.length && validGroup(rg) && gts >= (safeNum(slot.leftAt) || 0);
     if(gts > slot.gts || adopt){
-      slot.groups = validGroup(rg) ? [{name:rg.name.slice(0,40), pass:(rg.pass || "").slice(0,64), gid:rg.gid, key:rg.key, mid:rg.mid, user:rg.user.slice(0,20), v:2}] : [];
+      slot.groups = validGroup(rg) ? [{name:rg.name.slice(0,40), pass:(rg.pass || "").slice(0,64), gid:rg.gid, key:rg.key, mid:rg.mid, user:rg.user.slice(0,20), rn:(isFinite(rg.rn) && rg.rn > 0 ? Math.min(+rg.rn, Date.now()) : 0), v:2}] : [];
       slot.gts = gts;
     }
   });
@@ -3294,6 +3300,46 @@ $("grpMore").onclick = function(){
   $("grpMore").textContent = a.hidden ? (builtIn() ? "Start a new group" : "Start a new group or set up the server") : "Hide group creation";
   if(!a.hidden){ if(!hasServer()) $("grpSetup").open = true; a.scrollIntoView({block:"nearest", behavior:"smooth"}); }
 };
+
+var RENAME_GAP = 4 * 3600000;
+function renameLeft(g){ var t = +g.rn || 0; return t ? Math.max(0, t + RENAME_GAP - Date.now()) : 0; }
+function fmtLeft(ms){ var m = Math.ceil(ms / 60000), h = Math.floor(m / 60); m = m % 60; return [h ? h + " hr" : "", m || !h ? m + " min" : ""].filter(Boolean).join(" "); }
+function paintMe(g){
+  var left = renameLeft(g);
+  $("gMeLine").textContent = "You show up on the leaderboard as " + g.user + ". " + (left ? "You can change it again in " + fmtLeft(left) + "." : "You can change it once every 4 hours.");
+  $("gRenameBtn").disabled = !!left; $("gRename").disabled = !!left;
+}
+function rmsg(t, bad){ var m = $("gRenameMsg"); m.textContent = t; m.style.color = bad ? "var(--bad)" : ""; }
+var renaming = false;
+$("gRenameBtn").onclick = async function(){
+  var g = curGroup; if(!g || renaming) return;
+  var nu = $("gRename").value.trim().replace(/\s+/g, " ");
+  if(!validUser(nu)){ rmsg("Username must be 2 to 20 characters: letters, numbers, spaces, dot, dash or underscore.", true); return; }
+  if(nu === g.user){ rmsg("That is already your username.", true); return; }
+  var left = renameLeft(g);
+  if(left > 0){ rmsg("You can change your username once every 4 hours. Try again in " + fmtLeft(left) + ".", true); return; }
+  renaming = true; $("gRenameBtn").disabled = true; rmsg("Saving...", false);
+  var old = g.user, oldRn = g.rn;
+  try{
+    var all = await groupMembersRaw(g.gid);
+    for(var mid in all){
+      if(!own(all, mid) || mid === g.mid) continue;
+      var o = await unseal(g.key, all[mid]);
+      if(o && typeof o.u === "string" && o.u.toLowerCase() === nu.toLowerCase()){ rmsg("Someone in this group already uses that name. Pick another.", true); return; }
+    }
+    if(pushRetry[g.gid]){ clearTimeout(pushRetry[g.gid]); pushRetry[g.gid] = null; }
+    var wait = 12500 - (Date.now() - (pushAt[g.gid] || 0));
+    if(wait > 0){ rmsg("Saving... (a few seconds)", false); await new Promise(function(r){ setTimeout(r, wait); }); }
+    g.user = nu; g.rn = Date.now();
+    await pushGroup(g);
+    store.gts = Date.now(); save(); syncProfile(true);
+    $("gRename").value = ""; paintMe(g); rmsg("Done. You now show up as " + nu + ".", false);
+    if(grpCache[g.gid]) grpCache[g.gid].at = 0;
+    refreshGroup(false);
+  }catch(e){ g.user = old; g.rn = oldRn; save(); paintMe(g); rmsg(fbErr(e), true); }
+  finally{ renaming = false; paintMe(g); }
+};
+$("gRename").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); $("gRenameBtn").click(); } });
 $("gJoin").onclick = function(){ enterGroup("join"); };
 $("gCreate").onclick = function(){ enterGroup("create"); };
 function readServer(){
@@ -3502,7 +3548,7 @@ var grpCache = {}, grpOpenedAt = 0, GRP_AUTO = 120000, GRP_PAUSE = 8 * 60000;
 async function openGroup(g){
   var cached = grpCache[g.gid];
   curGroup = g; members = cached ? cached.m : []; $("gQR").hidden = true; $("gQRBtn").textContent = "Show QR code";
-  $("gTitle").textContent = g.name + " \u00b7 " + SHORT[courseOf(g)]; $("gSync").textContent = cached ? "Updated " + new Date(cached.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) : "Loading...";
+  $("gTitle").textContent = g.name + " \u00b7 " + SHORT[courseOf(g)]; paintMe(g); $("gRename").value = ""; $("gRenameMsg").textContent = ""; $("gSync").textContent = cached ? "Updated " + new Date(cached.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) : "Loading...";
   nav("group", {replace:cur === "groups"}); renderBoard();
   grpOpenedAt = Date.now();
   if(!cached || Date.now() - cached.at > 45000) refreshGroup(true, true); else pushGroup(g).catch(function(){});
