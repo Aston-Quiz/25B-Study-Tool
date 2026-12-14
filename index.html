@@ -4079,8 +4079,11 @@ function buildNewQ(code, p){
   o.id = hid(o.k); o.l = 1; o.x = 0; o.cr = 0; o.dp = null; o.os = [0,0,0,0]; o.w = []; o.c = answerText(o);
   return o;
 }
+var DELQ = {};
 function applyEdits(){
   var ed = store.qed && typeof store.qed === "object" ? store.qed : {};
+  Object.keys(DELQ).forEach(function(c){ var x = DELQ[c]; if(!BYCODE[c]){ ALLBANK.splice(Math.min(x.i, ALLBANK.length), 0, x.q); BYCODE[c] = x.q; BYID[x.q.id] = x.q; } });
+  DELQ = {};
   NEWQ.forEach(function(q){ var i = ALLBANK.indexOf(q); if(i >= 0) ALLBANK.splice(i, 1); if(BYCODE[q.code] === q) delete BYCODE[q.code]; if(BYID[q.id] === q) delete BYID[q.id]; });
   NEWQ = [];
   Object.keys(ORIGQ).forEach(function(c){
@@ -4092,6 +4095,7 @@ function applyEdits(){
     var p = ed[c]; if(!p || typeof p !== "object") return;
     if(p.add){ var nq = buildNewQ(c, p); if(nq && !BYCODE[c]){ ALLBANK.push(nq); BYCODE[c] = nq; BYID[nq.id] = nq; NEWQ.push(nq); } return; }
     var q = BYCODE[c]; if(!q) return;
+    if(p.del){ var di = ALLBANK.indexOf(q); if(di >= 0) ALLBANK.splice(di, 1); delete BYCODE[c]; delete BYID[q.id]; DELQ[c] = {q:q, i:di < 0 ? ALLBANK.length : di}; return; }
     if(!ORIGQ[c]) ORIGQ[c] = snapQ(q);
     if(p.arch) q.arch = 1;
     if(!EDIT_KEYS.some(function(k){ return p[k] !== undefined; })) return;
@@ -4520,6 +4524,22 @@ function showAdmQ(q){
   hb.onclick = async function(){ hb.disabled = true; try{ await setQoff(q.code, !off); paintHidden(); renderAdminCardsQuiet(); showAdmQ(q); }catch(e){ hb.disabled = false; msg.textContent = "Could not change that. Check your connection."; } };
   if(!q.arch) br.appendChild(hb);
   br.appendChild(ab);
+  var rmv = el("button","btn","Remove permanently"); rmv.type = "button"; rmv.style.borderColor = "var(--bad)"; rmv.style.color = "var(--bad)";
+  rmv.onclick = async function(){
+    if(rmv.dataset.armed !== "1"){ rmv.dataset.armed = "1"; rmv.textContent = "Tap again to remove " + q.code + " for everyone"; setTimeout(function(){ rmv.dataset.armed = ""; rmv.textContent = "Remove permanently"; }, 4000); return; }
+    rmv.disabled = true;
+    try{
+      if(q.added) await fbCall("qed/" + q.code, "DELETE");
+      else await fbCall("qed/" + q.code, "PUT", {t:SV, j:JSON.stringify({del:1})});
+      if(!store.qed || typeof store.qed !== "object") store.qed = {};
+      if(q.added) delete store.qed[q.code]; else store.qed[q.code] = {del:1};
+      save(); applyEdits(); applySet();
+      admQOpen = null; box.hidden = true;
+      paintLookup(); paintHidden(); paintReports(); admTab("q");
+      var inf = $("admLookup").querySelector(".admres"); if(inf){ var note = el("p","admmsg", q.code + " was removed for everyone."); inf.parentNode.insertBefore(note, inf); }
+    }catch(e){ rmv.disabled = false; msg.textContent = "Could not remove it. Check your connection."; }
+  };
+  br.appendChild(rmv);
   if(q.edited && !q.added){
     var rv = el("button","btn","Undo my edits"); rv.type = "button";
     rv.onclick = async function(){
@@ -4600,6 +4620,27 @@ function editAdmQ(q){
 
 
 
+
+
+function paintRemoved(){
+  var box = $("admHidden"); if(!box) return;
+  var codes = Object.keys(DELQ).sort();
+  if(!codes.length) return;
+  var det = el("details","admcard"), sm = el("summary","", "Removed questions (" + codes.length + ")"); sm.style.cursor = "pointer"; sm.style.fontWeight = "700"; det.appendChild(sm);
+  det.appendChild(el("p","hint","Removed questions are gone from the app for everyone, including this dashboard. This list is only here in case one was removed by mistake."));
+  codes.forEach(function(code){
+    var q = DELQ[code].q, row = el("div","row"); row.style.alignItems = "center";
+    row.appendChild(el("span","hint", code + ": " + plainMd(q.q).replace(/\s+/g, " ").slice(0, 110)));
+    var b = el("button","btn","Bring back"); b.type = "button";
+    b.onclick = async function(){
+      b.disabled = true;
+      try{ await fbCall("qed/" + code, "DELETE"); delete store.qed[code]; save(); applyEdits(); applySet(); paintHidden(); paintLookup(); }
+      catch(e){ b.disabled = false; b.textContent = "Could not change"; }
+    };
+    row.appendChild(b); det.appendChild(row);
+  });
+  box.appendChild(det);
+}
 
 /* ---------- admin sub-tabs ---------- */
 var ADM_TABS = [["ov","Overview",["admHead","admUsage"]],["rep","Reports",["admReports"]],["q","Questions",["admLookup"]],["hid","Hidden & archived",["admHidden"]],["err","Errors",["admErrors"]]];
@@ -4686,7 +4727,7 @@ async function setArch(code, on){
 }
 function paintArch(){
   var box = $("admHidden"); if(!box) return;
-  var codes = Object.keys(store.qed || {}).filter(function(c){ return store.qed[c] && store.qed[c].arch; }).sort();
+  var codes = Object.keys(store.qed || {}).filter(function(c){ return store.qed[c] && store.qed[c].arch && !store.qed[c].del; }).sort();
   box.appendChild(el("h2","","Archived questions"));
   box.appendChild(el("p","hint","Archived questions are gone from quizzes, exams, saved lists, stats and group numbers for everyone. Restore one any time."));
   if(!codes.length){ box.appendChild(el("p","sub","No questions are archived.")); return; }
@@ -4910,7 +4951,7 @@ async function showUsage(box){
   var wrap = el("div","admscroll"); wrap.appendChild(tbl); box.appendChild(wrap);
   box.appendChild(el("p","hint", (uniq ? "Different devices counts each device once across the whole range. " : "For longer ranges the app keeps one small summary per day, so it shows daily averages instead of counting each device once. ") + "Each finished day is summarized when you open this dashboard; detailed per-device entries are deleted after 35 days."));
 }
-function paintHidden(){ paintHidden0(); paintArch(); admTabLabels(); }
+function paintHidden(){ paintHidden0(); paintArch(); paintRemoved(); admTabLabels(); }
 function paintHidden0(){
   var box = $("admHidden"); if(!box) return;
   var codes = Object.keys(store.qoff || {}).sort();
