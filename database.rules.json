@@ -117,6 +117,45 @@
         }
       }
     },
+    "qd": {
+      ".read": "auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
+      "$day": {
+        ".write": "auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true && !newData.exists()",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && $day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+          ".validate": "newData.hasChildren(['t','q']) && (!data.exists() || data.child('t').val() < now - 240000)",
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "q": {
+            ".validate": "newData.isString() && newData.val().length < 30000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "qa": {
+      ".read": "auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
+      ".write": "auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true"
+    },
+    "qed": {
+      ".read": "auth != null",
+      "$code": {
+        ".write": "auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
+        ".validate": "$code.matches(/^[A-Z]{1,2}[0-9]{2,3}$/) && newData.hasChildren(['t','j'])",
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "j": {
+          ".validate": "newData.isString() && newData.val().length < 20000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "qoff": {
       ".read": "auth != null",
       "$code": {
