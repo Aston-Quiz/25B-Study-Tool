@@ -535,7 +535,7 @@ li.cmd[hidden]{display:none}
 .admoff{border-color:var(--bad);box-shadow:inset 3px 0 0 var(--bad)}
 .admrange{flex-wrap:wrap}
 .admrange button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.admsearch{display:flex;gap:8px;flex-wrap:wrap;align-items:center} .admsearch input{flex:1 1 220px;min-width:0;min-height:44px;background:var(--surface-2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:.95rem} .admsearch input:focus-visible{outline:3px solid var(--accent);outline-offset:1px} .admsearch .msel{flex:0 1 190px;width:auto} .admres{display:flex;flex-direction:column;gap:6px} .admrow{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font:inherit;cursor:pointer} .admrow:hover{border-color:var(--accent)} .admrow b{font-size:.85rem} .admrow span{font-size:.85rem;color:var(--muted)} .admbadges{display:flex;gap:6px;flex-wrap:wrap} .admbadge{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)} .admbadge.warn{border-color:var(--bad);color:var(--bad)} .admbadge.ed{border-color:var(--accent);color:var(--accent)} .admopt{display:grid;grid-template-columns:22px 1fr;gap:4px 8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px} .admopt.ok{border-color:var(--good);box-shadow:inset 3px 0 0 var(--good)} .admopt .mk{font-weight:800} .admopt.ok .mk{color:var(--good)} .admopt .why{grid-column:2;font-size:.8rem;color:var(--muted)} .admopt code{display:inline;white-space:normal} .admpick{grid-column:2;display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted)} .admpick i{display:block;height:6px;border-radius:3px;background:var(--accent);min-width:2px} .admpick.okp i{background:var(--good)} .admed{display:flex;flex-direction:column;gap:10px} .admed input[type=text]{width:100%;min-height:42px} .admedopt{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px} .admedopt label{display:flex;gap:8px;align-items:center;font-size:.85rem;font-weight:600} .admview{border-top:1px solid var(--line);padding-top:14px} .admmsg{margin:0;white-space:pre-wrap;border-left:3px solid var(--accent);padding-left:8px}
+.admsearch{display:flex;gap:8px;flex-wrap:wrap;align-items:center} .admsearch input{flex:1 1 220px;min-width:0;min-height:44px;background:var(--surface-2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:.95rem} .admsearch input:focus-visible{outline:3px solid var(--accent);outline-offset:1px} .admsearch .msel{flex:0 1 190px;width:auto} .admres{display:flex;flex-direction:column;gap:6px} .admrow{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font:inherit;cursor:pointer} .admrow:hover{border-color:var(--accent)} .admrow b{font-size:.85rem} .admrow span{font-size:.85rem;color:var(--muted)} .admbadges{display:flex;gap:6px;flex-wrap:wrap} .admbadge{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)} .admbadge.warn{border-color:var(--bad);color:var(--bad)} .admbadge.ed{border-color:var(--accent);color:var(--accent)} .admopt{display:grid;grid-template-columns:22px 1fr;gap:4px 8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px} .admopt.ok{border-color:var(--good);box-shadow:inset 3px 0 0 var(--good)} .admopt .mk{font-weight:800} .admopt.ok .mk{color:var(--good)} .admopt .admwhy{grid-column:2;font-size:.8rem;color:var(--muted)} .admopt code{display:inline;white-space:normal} .admpick{grid-column:2;display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted)} .admpick i{display:block;height:6px;border-radius:3px;background:var(--accent);min-width:2px} .admpick.okp i{background:var(--good)} .admed{display:flex;flex-direction:column;gap:10px} .admed input[type=text]{width:100%;min-height:42px} .admedopt{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px} .admedopt label{display:flex;gap:8px;align-items:center;font-size:.85rem;font-weight:600} .admview{border-top:1px solid var(--line);padding-top:14px} .admtabs{position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg);margin:-4px 0} .admtabs .dpill[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)} .admpaneoff{display:none!important} .admmsg{margin:0;white-space:pre-wrap;border-left:3px solid var(--accent);padding-left:8px}
 .admpre{margin:0;font-size:.72rem;max-height:140px;overflow:auto;white-space:pre-wrap;background:var(--surface);padding:8px;border-radius:8px}
 li.xtra{color:var(--fg);opacity:.92}
 .xtag{display:inline-block;margin-right:6px;font-size:.66rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--purple);background:var(--purple-soft);border-radius:999px;padding:1px 7px;vertical-align:1px}
@@ -817,8 +817,13 @@ code.cmd.nw{white-space:nowrap}
     <p class="hint center"><button class="linkbtn" type="button" id="syncReport">Report a problem</button><span id="adminLinkWrap" hidden> &middot; <button class="linkbtn" type="button" id="adminBtn">Admin dashboard</button></span></p>
   </section>
 
+  <section id="admedit" hidden>
+    <div class="secbar"><button class="back" type="button" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</button><h2 class="sectitle" id="admEditTitle">Edit question</h2></div>
+    <div class="panel stack" id="admEditBody"></div>
+  </section>
   <section id="admin" hidden>
     <div class="secbar"><button class="back" type="button" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</button><h2 class="sectitle">Admin dashboard</h2></div>
+    <div class="pills admtabs" id="admTabs" role="tablist" aria-label="Admin sections" hidden></div>
     <div class="panel stack" id="admHead"></div>
     <div class="panel stack" id="admUsage" hidden></div>
     <div class="panel stack" id="admReports" hidden></div>
@@ -1257,9 +1262,9 @@ function weakGroups(){
 }
 
 var run = null;
-var VIEWS = ["admin","pick","home","mdrill","flash","notes","stats","sync","groups","group","quiz","cards","results"];
+var VIEWS = ["admin","admedit","pick","home","mdrill","flash","notes","stats","sync","groups","group","quiz","cards","results"];
 var cur = "home", hist = [], histPushed = 0;
-function tabOf(v){ return v === "admin" ? "sync" : v === "group" ? "groups" : ["home","flash","notes","stats","sync","groups"].indexOf(v) >= 0 ? v : ""; }
+function tabOf(v){ return v === "admin" || v === "admedit" ? "sync" : v === "group" ? "groups" : ["home","flash","notes","stats","sync","groups"].indexOf(v) >= 0 ? v : ""; }
 var freshOpen = false;
 function show(v){
   VIEWS.forEach(function(n){ $(n).hidden = (n !== v); });
@@ -1278,7 +1283,7 @@ function render(v){
   if(v === "pick") renderPick(); else if(v === "home") renderHome(); else if(v === "flash") renderFlash(); else if(v === "notes") renderNotes();
   else if(v === "stats") renderStats(); else if(v === "sync") renderProfile(); else if(v === "groups") renderGroups();
   else if(v === "group") renderBoard();
-  else if(v === "admin") renderAdmin();
+  else if(v === "admin"){ if(cur === "admedit") admReturn(); else renderAdmin(); }
   else if(v === "mdrill") renderMath();
 }
 function renderCurrent(){ render(cur); if(cur !== "pick") $("subline").textContent = DOMAINS[store.set] + " · " + BANK.length + " questions · adapts to what you miss"; }
@@ -4204,6 +4209,7 @@ function secOf(id){ for(var i = 0; i < NOTES.length; i++){ var ss = NOTES[i].sec
 function plainMd(t){ return String(t == null ? "" : t).replace(/\*\*/g, "").replace(/`/g, ""); }
 function qWhere(q){ var sc = secOf(q.s); return (SHORT[q.d] || "") + (sc ? ", " + plainMd(sc.t) : ""); }
 function paintReports(){
+  setTimeout(admTabLabels, 0);
   var rp = $("admReports"); rp.hidden = false; rp.textContent = "";
   var rh = el("div","qhead"); rh.appendChild(el("h2","","Problem reports")); rp.appendChild(rh);
   var all = Object.keys(admReports), kinds = {}, nq = 0;
@@ -4391,7 +4397,7 @@ function admSearch(){
 function paintLookup(){
   var box = $("admLookup"); box.hidden = false; box.textContent = "";
   var hd = el("div","qhead"); hd.appendChild(el("h2","","Question lookup")); box.appendChild(hd);
-  var addb = el("button","btn primary","Add a new question"); addb.type = "button"; addb.onclick = function(){ addAdmQ(null); $("admQView").scrollIntoView({block:"start", behavior:"smooth"}); }; hd.appendChild(addb);
+  var addb = el("button","btn primary","Add a new question"); addb.type = "button"; addb.onclick = function(){ addAdmQ(null); }; hd.appendChild(addb);
   box.appendChild(el("p","hint","Search by question code (like F034 or FL17) or by words in the question or answers. Answer stats count every try on every device since this update; today's numbers are live."));
   var row = el("div","admsearch");
   var inp = el("input",""); inp.type = "search"; inp.placeholder = "Code or words..."; inp.value = admTerm; inp.setAttribute("aria-label","Search questions");
@@ -4428,10 +4434,11 @@ function paintLookup(){
   more.onclick = function(){ shown += 25; draw(); };
   draw();
   if(admQOpen && BYCODE[admQOpen]) showAdmQ(BYCODE[admQOpen]);
-  if(!qaLoading) qaLoading = loadQStats().catch(function(){}).then(function(){ qaLoading = null; if(document.body.contains(res)){ draw(); if(admQOpen && BYCODE[admQOpen] && !$("admQView").hidden && !$("admQView").querySelector(".admed")) showAdmQ(BYCODE[admQOpen]); } });
+  if(!qaLoading) qaLoading = loadQStats().catch(function(){}).then(function(){ qaLoading = null; if(document.body.contains(res)){ draw(); if(admQOpen && BYCODE[admQOpen] && !$("admQView").hidden) showAdmQ(BYCODE[admQOpen]); } });
 }
 function openAdmQ(code){
   var q = BYCODE[code]; if(!q) return;
+  admTab("q");
   if($("admLookup").hidden) paintLookup();
   showAdmQ(q); $("admQView").scrollIntoView({block:"start", behavior:"smooth"});
 }
@@ -4472,7 +4479,7 @@ function showAdmQ(q){
         var pr = el("div","admpick" + (o.ok ? " okp" : "")), bar = el("i",""); bar.style.width = Math.max(2, pc) * 1.4 + "px";
         pr.appendChild(bar); pr.appendChild(document.createTextNode(pc + "% " + (q.type === "multi" ? "selected it" : "picked this") + " (" + pk + ")")); r.appendChild(pr);
       }
-      if(!o.ok && q.ow && q.ow[i]) r.appendChild(mdInline(el("span","why"), "Why it's wrong: " + q.ow[i]));
+      if(!o.ok && q.ow && q.ow[i]) r.appendChild(mdInline(el("span","admwhy"), "Why it's wrong: " + q.ow[i]));
       box.appendChild(r);
     });
   } else if(q.type === "text"){
@@ -4480,13 +4487,13 @@ function showAdmQ(q){
     q.fields.forEach(function(f){
       var r = el("div","admopt ok"); r.appendChild(el("span","mk","✓"));
       r.appendChild(tx(el("span",""), (q.fields.length > 1 || q.mode === "cmd" ? (f.label || "") + "  " : "") + f.acc.map(function(a){ return "`" + a + "`"; }).join("  or  ")));
-      if(q.mode === "cmd") r.appendChild(el("span","why", "Short forms of these are accepted too, like in Packet Tracer."));
+      if(q.mode === "cmd") r.appendChild(el("span","admwhy", "Short forms of these are accepted too, like in Packet Tracer."));
       box.appendChild(r);
     });
   } else if(q.type === "order"){
     box.appendChild(el("span","label","Correct order"));
-    q.items.forEach(function(c, i){ var r = el("div","admopt ok"); r.appendChild(el("span","mk", String(i + 1))); r.appendChild(tx(el("span",""), "`" + c + "`")); if(q.iw && q.iw[i]) r.appendChild(mdInline(el("span","why"), q.iw[i])); box.appendChild(r); });
-    (q.extra || []).forEach(function(c, i){ var r = el("div","admopt"); r.appendChild(el("span","mk","✗")); r.appendChild(tx(el("span",""), "`" + c + "` (not used)")); if(q.xw && q.xw[i]) r.appendChild(mdInline(el("span","why"), q.xw[i])); box.appendChild(r); });
+    q.items.forEach(function(c, i){ var r = el("div","admopt ok"); r.appendChild(el("span","mk", String(i + 1))); r.appendChild(tx(el("span",""), "`" + c + "`")); if(q.iw && q.iw[i]) r.appendChild(mdInline(el("span","admwhy"), q.iw[i])); box.appendChild(r); });
+    (q.extra || []).forEach(function(c, i){ var r = el("div","admopt"); r.appendChild(el("span","mk","✗")); r.appendChild(tx(el("span",""), "`" + c + "` (not used)")); if(q.xw && q.xw[i]) r.appendChild(mdInline(el("span","admwhy"), q.xw[i])); box.appendChild(r); });
   } else if(q.type === "match"){
     box.appendChild(el("span","label","Correct matches"));
     q.pairs.forEach(function(p){ var r = el("div","admopt ok"); r.appendChild(el("span","mk","✓")); r.appendChild(tx(el("span",""), p.l + "  →  " + p.r)); box.appendChild(r); });
@@ -4531,8 +4538,10 @@ function showAdmQ(q){
   box.appendChild(br); box.appendChild(msg);
 }
 function editAdmQ(q){
-  var box = $("admQView"); box.textContent = "";
-  var top = el("div","qhead"); top.appendChild(el("h2","","Edit " + q.code)); box.appendChild(top);
+  admQOpen = q.code;
+  var box = openAdmEdit("Edit " + q.code);
+  box.appendChild(el("p","hint", qWhere(q) + " · " + QTYPE[q.type] + (q.mode === "cmd" ? " (command)" : "")));
+  var resolveIds = editReports(box, q.code);
   box.appendChild(el("p","hint","Changes go to everyone the next time their app checks in (when it opens, and every 30 minutes). Use **bold** and `command` marks the same way the existing text does. Students' past results for this question are kept."));
   var f = el("div","admed");
   var ta = function(label, val, rows){ var l = el("label","field"); l.appendChild(el("span","label",label)); var t = el("textarea","rpta"); t.rows = rows || 3; t.value = val || ""; l.appendChild(t); f.appendChild(l); return t; };
@@ -4559,7 +4568,7 @@ function editAdmQ(q){
   box.appendChild(f);
   var br = el("div","row"), msg = el("p","hint","");
   var sv = el("button","btn primary","Save for everyone"); sv.type = "button";
-  var cn = el("button","btn","Cancel"); cn.type = "button"; cn.onclick = function(){ showAdmQ(q); };
+  var cn = el("button","btn","Cancel"); cn.type = "button"; cn.onclick = function(){ admDone(q.code); };
   br.appendChild(sv); br.appendChild(cn); box.appendChild(br); box.appendChild(msg);
   sv.onclick = async function(){
     var p = {q:tq.value.trim(), e:te.value.trim()};
@@ -4583,11 +4592,87 @@ function editAdmQ(q){
       await fbCall("qed/" + q.code, "PUT", {t:SV, j:j});
       if(!store.qed || typeof store.qed !== "object") store.qed = {};
       store.qed[q.code] = p; save(); applyEdits(); applySet();
-      showAdmQ(q); var m2 = $("admQView").querySelector(".row + .hint"); if(m2) m2.textContent = "Saved. Everyone gets the change the next time their app checks in.";
+      var nres = await resolveAll(resolveIds());
+      admDone(q.code, savedMsg("Saved. Everyone gets the change the next time their app checks in.", nres));
     }catch(e){ sv.disabled = false; msg.textContent = (e && (e.status === 401 || e.status === 403)) ? "The server refused the change. Publish the updated database rules (they add question editing), then try again." : "Could not save. Check your connection and try again."; }
   };
 }
 
+
+
+
+/* ---------- admin sub-tabs ---------- */
+var ADM_TABS = [["ov","Overview",["admHead","admUsage"]],["rep","Reports",["admReports"]],["q","Questions",["admLookup"]],["hid","Hidden & archived",["admHidden"]],["err","Errors",["admErrors"]]];
+var admTabCur = "ov", admErrN = 0;
+function admTabLabels(){
+  var bar = $("admTabs"); if(!bar) return;
+  var sb = document.querySelector("#admin .secbar"); if(sb && sb.offsetHeight) bar.style.top = (sb.offsetHeight - 1) + "px";
+  var nRep = Object.keys(admReports || {}).length, nHid = Object.keys(store.qoff || {}).length + Object.keys(store.qed || {}).filter(function(c){ return store.qed[c] && store.qed[c].arch; }).length;
+  var cnt = {rep:nRep, hid:nHid, err:admErrN};
+  bar.textContent = "";
+  ADM_TABS.forEach(function(t){
+    var b = el("button","dpill", t[1] + (cnt[t[0]] ? " (" + cnt[t[0]] + ")" : "")); b.type = "button";
+    b.setAttribute("role","tab"); b.setAttribute("aria-selected", t[0] === admTabCur ? "true" : "false");
+    b.onclick = function(){ admTab(t[0]); window.scrollTo(0, 0); };
+    bar.appendChild(b);
+  });
+}
+function admTab(t){
+  if(!ADM_TABS.some(function(x){ return x[0] === t; })) t = "ov";
+  admTabCur = t;
+  ADM_TABS.forEach(function(x){ x[2].forEach(function(id){ var p = $(id); if(p) p.classList.toggle("admpaneoff", x[0] !== t); }); });
+  admTabLabels();
+}
+
+/* ---------- admin: editor page ---------- */
+var admY = 0, admFlash = "";
+function openAdmEdit(title){
+  if(cur !== "admedit"){ admY = window.scrollY; nav("admedit"); }
+  $("admEditTitle").textContent = title;
+  var box = $("admEditBody"); box.textContent = ""; return box;
+}
+function admReturn(){
+  try{ paintReports(); paintLookup(); paintHidden(); if(admQOpen) admTab("q"); }catch(e){}
+  setTimeout(function(){
+    var v = $("admQView");
+    if(admQOpen && v && !v.hidden){
+      v.scrollIntoView({block:"start"}); window.scrollBy(0, -70);
+      if(admFlash){ var m = v.querySelector(".row + .hint"); if(m){ m.textContent = admFlash; m.style.color = "var(--good)"; } }
+    } else window.scrollTo(0, admY);
+    admFlash = "";
+  }, 30);
+}
+function admDone(code, flash){ admQOpen = code; admFlash = flash || ""; backBtn(); }
+/* open reports for one question, each resolvable; returns a getter for "resolve all on save" */
+function editReports(box, code){
+  var ids = code ? repsFor(code) : [];
+  if(!ids.length) return function(){ return []; };
+  var wrap = el("div","stack"); wrap.style.gap = "8px";
+  var head = el("span","label",""); wrap.appendChild(head);
+  var cb = el("input",""); cb.type = "checkbox"; cb.checked = true;
+  var cbl = el("label","rpname"); cbl.appendChild(cb);
+  var paintHead = function(){ var n = repsFor(code).length; head.textContent = "Open reports on this question (" + n + ")"; cbl.lastChild.nodeType === 3 && cbl.removeChild(cbl.lastChild); cbl.appendChild(document.createTextNode(" Mark the " + (n === 1 ? "open report" : n + " open reports") + " resolved when I save")); cbl.hidden = !n; if(!n) wrap.appendChild(el("p","hint","All reports on this question are resolved.")); };
+  ids.sort(function(a, b){ return (+admReports[b].t || 0) - (+admReports[a].t || 0); }).forEach(function(id){
+    var r = admReports[id], c = el("div","admcard");
+    c.appendChild(el("b","", repLine(r))); if(r.m) c.appendChild(el("p","admmsg", r.m));
+    var rb = el("button","btn","Mark resolved"); rb.type = "button";
+    rb.onclick = async function(){
+      rb.disabled = true;
+      try{ await fbCall("reports/" + id, "DELETE"); delete admReports[id]; c.remove(); paintHead(); }
+      catch(e){ rb.disabled = false; rb.textContent = "Could not resolve. Try again"; }
+    };
+    var rr = el("div","row"); rr.appendChild(rb); c.appendChild(rr); wrap.appendChild(c);
+  });
+  wrap.appendChild(cbl); box.appendChild(wrap);
+  paintHead();
+  return function(){ return cb.checked ? repsFor(code) : []; };
+}
+async function resolveAll(ids){
+  var n = 0;
+  for(var i = 0; i < ids.length; i++){ try{ await fbCall("reports/" + ids[i], "DELETE"); delete admReports[ids[i]]; n++; }catch(e){} }
+  return n;
+}
+function savedMsg(base, n){ return base + (n ? " " + n + " report" + (n === 1 ? "" : "s") + " marked resolved." : ""); }
 
 /* ---------- admin: archive and add questions ---------- */
 async function setArch(code, on){
@@ -4623,26 +4708,25 @@ function nextAddCode(d){
   return n >= 999 ? null : pre + ("00" + (n + 1)).slice(-3);
 }
 function addAdmQ(code){
-  var box = $("admQView"); if(!box) return;
   var old = code && store.qed && store.qed[code] && store.qed[code].add ? store.qed[code] : null;
-  admQOpen = code; box.hidden = false; box.textContent = "";
+  var box = openAdmEdit(old ? "Edit " + code : "Add a new question");
   var st = {d: old ? (code.charAt(1) === "E" ? 1 : 2) : store.set, type: old ? old.type : "single", q: old ? old.q : "", e: old ? old.e : "", s: old ? old.s : "", ln: old && old.ln >= 0 ? old.ln : -1, t: old ? old.t : "",
     o: old && old.o ? JSON.parse(JSON.stringify(old.o)) : [{t:"", ok:true, w:""}, {t:"", ok:false, w:""}, {t:"", ok:false, w:""}, {t:"", ok:false, w:""}],
     p: old && old.p ? JSON.parse(JSON.stringify(old.p)) : [{l:"", r:""}, {l:"", r:""}, {l:"", r:""}, {l:"", r:""}],
     a: old && old.a ? old.a.join("\n") : "", lb: old ? old.lb || "Router#" : "Router#"};
-  var top = el("div","qhead"); top.appendChild(el("h2","", old ? "Edit " + code : "Add a new question")); box.appendChild(top);
+  var resolveIds = editReports(box, old ? code : null);
   box.appendChild(el("p","hint","New questions go to everyone the next time their app checks in. They show up in quizzes, exams, stats and this lookup like any other question. Use **bold** for emphasis and `backticks` around commands."));
   var form = el("div","admed"); box.appendChild(form);
   var foot = el("div","row"), msg = el("p","hint","");
   var sv = el("button","btn primary", old ? "Save changes" : "Add question"); sv.type = "button";
-  var cn = el("button","btn","Cancel"); cn.type = "button"; cn.onclick = function(){ if(old && BYCODE[code]) showAdmQ(BYCODE[code]); else { box.hidden = true; admQOpen = null; } };
+  var cn = el("button","btn","Cancel"); cn.type = "button"; cn.onclick = function(){ admDone(old && BYCODE[code] ? code : admQOpen); };
   foot.appendChild(sv); foot.appendChild(cn);
   if(old){
     var del = el("button","btn","Delete question"); del.type = "button";
     del.onclick = async function(){
       if(del.dataset.armed !== "1"){ del.dataset.armed = "1"; del.textContent = "Tap again to delete for good"; setTimeout(function(){ del.dataset.armed = ""; del.textContent = "Delete question"; }, 4000); return; }
       del.disabled = true;
-      try{ await fbCall("qed/" + code, "DELETE"); delete store.qed[code]; save(); applyEdits(); applySet(); box.hidden = true; admQOpen = null; paintLookup(); }
+      try{ await fbCall("qed/" + code, "DELETE"); delete store.qed[code]; save(); applyEdits(); applySet(); admDone(null); }
       catch(e){ del.disabled = false; msg.textContent = "Could not delete. Check your connection."; }
     };
     foot.appendChild(del);
@@ -4740,8 +4824,8 @@ function addAdmQ(code){
       await fbCall("qed/" + c, "PUT", {t:SV, j:j});
       if(!store.qed || typeof store.qed !== "object") store.qed = {};
       store.qed[c] = p; save(); applyEdits(); applySet();
-      paintLookup(); showAdmQ(BYCODE[c]); $("admQView").scrollIntoView({block:"start", behavior:"smooth"});
-      var m2 = $("admQView").querySelector(".row + .hint"); if(m2) m2.textContent = old ? "Saved. Everyone gets the change the next time their app checks in." : "Added as " + c + ". Everyone gets it the next time their app checks in.";
+      var nres = await resolveAll(resolveIds());
+      admDone(c, savedMsg(old ? "Saved. Everyone gets the change the next time their app checks in." : "Added as " + c + ". Everyone gets it the next time their app checks in.", nres));
     }catch(e){ sv.disabled = false; msg.textContent = (e && (e.status === 401 || e.status === 403)) ? "The server refused it. Publish the latest database rules, then try again." : "Could not save. Check your connection and try again."; }
   };
 }
@@ -4826,7 +4910,7 @@ async function showUsage(box){
   var wrap = el("div","admscroll"); wrap.appendChild(tbl); box.appendChild(wrap);
   box.appendChild(el("p","hint", (uniq ? "Different devices counts each device once across the whole range. " : "For longer ranges the app keeps one small summary per day, so it shows daily averages instead of counting each device once. ") + "Each finished day is summarized when you open this dashboard; detailed per-device entries are deleted after 35 days."));
 }
-function paintHidden(){ paintHidden0(); paintArch(); }
+function paintHidden(){ paintHidden0(); paintArch(); admTabLabels(); }
 function paintHidden0(){
   var box = $("admHidden"); if(!box) return;
   var codes = Object.keys(store.qoff || {}).sort();
@@ -4848,6 +4932,7 @@ function renderAdminCardsQuiet(){
 }
 async function renderAdmin(){
   var head = $("admHead"); ["admUsage","admReports","admLookup","admHidden","admErrors"].forEach(function(id){ $(id).hidden = true; });
+  $("admTabs").hidden = true; ["admHead","admUsage","admReports","admLookup","admHidden","admErrors"].forEach(function(id){ $(id).classList.remove("admpaneoff"); });
   head.textContent = "";
   if(!hasServer()){ head.appendChild(el("p","sub","Sync is not set up in this copy of the app.")); return; }
   if(!store.profile){ head.appendChild(el("p","sub","Sign in to your Sync Profile on the Sync tab first.")); return; }
@@ -4855,6 +4940,7 @@ async function renderAdmin(){
   try{ await ensureDev(true); }catch(e){}
   var isAdmin = await checkAdmin();
   head.textContent = "";
+  if(isAdmin){ $("admTabs").hidden = false; admTab(admTabCur); }
   if(!isAdmin){
     head.appendChild(el("h2","","No admin access"));
     head.appendChild(el("p","sub","This account doesn't have admin access."));
@@ -4896,6 +4982,7 @@ async function renderAdmin(){
   rollupUsage().then(function(){ showUsage(ubody); }).catch(function(){ showUsage(ubody); });
   admReports = reports; paintReports(); paintLookup(); paintHidden();
   /* errors */
+  admErrN = Object.keys(errs).length; admTabLabels();
   var er = $("admErrors"); er.hidden = false; er.textContent = "";
   var eh = el("div","qhead"); eh.appendChild(el("h2","","Error reports")); er.appendChild(eh);
   var groupsE = {};
