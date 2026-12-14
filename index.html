@@ -793,6 +793,7 @@ code.cmd.nw{white-space:nowrap}
         <input id="pfName" type="text" maxlength="30" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="Username">
         <div class="pwwrap"><input id="pfPass" type="password" maxlength="64" placeholder="Password (8+ characters)" autocomplete="current-password" aria-label="Password"><button class="pwshow" type="button" data-pw="pfPass" aria-pressed="false" aria-label="Show password">Show</button></div>
         <p class="warnline">Your password cannot be recovered or reset. Your data is encrypted with it, so if you forget it you will have to make a new Sync Profile.</p>
+        <p class="hint">The app's admin can see your username, the names of groups you're in and your study numbers (questions answered, accuracy, study time, mastered and weakest topics). Never your password.</p>
         <div class="row"><button class="btn primary" id="pfCreate" type="button">Create Sync Profile</button><button class="btn" id="pfSignIn" type="button">Sign in</button></div>
         <p class="hint">Already have a Sync Profile from another device? Enter the same username and password and tap Sign in.</p>
       </div>
@@ -829,6 +830,8 @@ code.cmd.nw{white-space:nowrap}
     <div class="panel stack" id="admReports" hidden></div>
     <div class="panel stack" id="admLookup" hidden></div>
     <div class="panel stack" id="admHidden" hidden></div>
+    <div class="panel stack" id="admProfiles" hidden></div>
+    <div class="panel stack" id="admGroups" hidden></div>
     <div class="panel stack" id="admErrors" hidden></div>
   </section>
 
@@ -867,7 +870,7 @@ code.cmd.nw{white-space:nowrap}
             <input id="gKey" type="text" placeholder="Web API key (starts with AIza)" autocomplete="off" aria-label="Web API key">
             <div class="row"><button class="btn" id="sRules" type="button">Copy rules</button><button class="btn" id="sSave" type="button">Save</button><button class="btn primary" id="sTest" type="button">Test connection</button></div>
             <p class="hint" id="sMsg"></p>
-            <p class="hint">Stats are encrypted on your device with a key made from the group name and password, so the database only holds scrambled data. The server rules only let each person change their own entry, so a group member cannot edit or delete anyone else's stats or the group. Anyone with the invite link can join, so share it only with people you trust. Forgotten passwords cannot be recovered.</p>
+            <p class="hint">Stats are encrypted on your device with a key made from the group name and password, so the database only holds scrambled data. The server rules only let each person change their own entry, so a regular member cannot edit or delete anyone else's stats or the group. The person who made the group and the app's admin can remove members, and the admin can see group names. Anyone with the invite link can join, so share it only with people you trust. Forgotten passwords cannot be recovered.</p>
           </div>
         </details>
       </div>
@@ -935,6 +938,7 @@ code.cmd.nw{white-space:nowrap}
       <div class="stack" id="board" style="gap:8px"></div>
       <p class="hint" id="boardNote"></p>
       <div class="row"><button class="btn" id="gRefresh" type="button">Refresh</button><button class="btn primary" id="gInvite" type="button">Copy invite link</button><button class="btn" id="gQRBtn" type="button">Show QR code</button></div>
+      <div class="stack" id="gBans" hidden style="gap:8px"></div>
       <div class="qrbox" id="gQR" hidden><div id="gQRImg"></div><p class="hint">Friends scan this with their phone camera to open the app with the group name and password filled in.</p></div>
       <p class="hint">The invite link fills in the server, group name and password for whoever opens it. Anyone with the link can join.</p>
       <div class="stack renamebox" style="gap:8px">
@@ -2667,19 +2671,19 @@ document.addEventListener("keydown", function(e){
 var DAY = 86400000, GROUP_IDLE = 30 * DAY, USER_IDLE = 60 * DAY;
 var RULES = {rules:{
   ".read":false, ".write":false,
-  "names":{"$n":{
+  "names":{".read":"auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true", "$n":{
     ".read":"auth != null",
-    ".write":"auth != null && newData.exists() && (!data.exists() || !root.child('u2').child(data.val()).exists())",
+    ".write":"auth != null && ((newData.exists() && (!data.exists() || !root.child('u2').child(data.val()).exists())) || (!newData.exists() && (auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true)))",
     ".validate":"newData.isString() && newData.val().length < 40"}},
   "ux":{"$sec":{
     ".read":"auth != null",
     ".write":"auth != null && newData.exists() && (!data.exists() || !root.child('u2').child(data.val()).exists())",
     ".validate":"newData.isString() && newData.val().length < 40"}},
   "u2":{"$pub":{
-    ".write":"auth != null && !newData.exists() && root.child('ut').child($pub).val() < now - 5184000000",
+    ".write":"auth != null && !newData.exists() && (root.child('ut').child($pub).val() < now - 5184000000 || (auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true))",
     "$sec":{
       ".read":"auth != null",
-      ".write":"auth != null && newData.exists() && newData.parent().parent().parent().child('ut').child($pub).val() === now && ((data.exists() && (!root.child('ut').child($pub).exists() || root.child('ut').child($pub).val() < now - 8000)) || (!data.parent().exists() && newData.parent().parent().parent().child('rl').child(auth.uid).child('p').val() === now && (!root.child('rl').child(auth.uid).child('p').exists() || root.child('rl').child(auth.uid).child('p').val() < now - 600000)))",
+      ".write":"auth != null && newData.exists() && !root.child('xp').child($pub).exists() && newData.parent().parent().parent().child('ut').child($pub).val() === now && ((data.exists() && (!root.child('ut').child($pub).exists() || root.child('ut').child($pub).val() < now - 8000)) || (!data.parent().exists() && newData.parent().parent().parent().child('rl').child(auth.uid).child('p').val() === now && (!root.child('rl').child(auth.uid).child('p').exists() || root.child('rl').child(auth.uid).child('p').val() < now - 600000)))",
       ".validate":"newData.hasChildren(['iv','ct'])",
       "iv":{".validate":"newData.isString() && newData.val().length < 64"},
       "ct":{".validate":"newData.isString() && newData.val().length < 400000"},
@@ -2689,10 +2693,10 @@ var RULES = {rules:{
     ".indexOn":".value",
     "$pub":{
       ".read":"auth != null",
-      ".write":"auth != null && ((newData.val() === now && newData.parent().parent().child('u2').child($pub).exists() && (!data.exists() || data.val() < now - 8000)) || (!newData.exists() && data.val() < now - 5184000000))",
+      ".write":"auth != null && ((newData.val() === now && newData.parent().parent().child('u2').child($pub).exists() && (!data.exists() || data.val() < now - 8000)) || (!newData.exists() && data.val() < now - 5184000000) || (!newData.exists() && (auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true)))",
       ".validate":"newData.isNumber()"}},
   "dev":{"$pub":{
-    ".write":"auth != null && !newData.exists() && root.child('ut').child($pub).val() < now - 5184000000",
+    ".write":"auth != null && !newData.exists() && (root.child('ut').child($pub).val() < now - 5184000000 || (auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true))",
     "$uid":{
       ".write":"auth != null && auth.uid === $uid",
       ".validate":"newData.isString() && newData.val().length < 40 && root.child('u2').child($pub).child(newData.val()).exists()"}}},
@@ -2702,9 +2706,13 @@ var RULES = {rules:{
       ".write":"auth != null && ((!data.exists() && newData.exists() && newData.parent().parent().parent().child('rl').child(auth.uid).child('g').val() === now && (!root.child('rl').child(auth.uid).child('g').exists() || root.child('rl').child(auth.uid).child('g').val() < now - 600000)) || (data.exists() && !newData.exists() && !data.parent().child('m').exists()))",
       ".validate":"newData.hasChildren(['c'])",
       "c":{".validate":"newData.val() === now"},
+      "o":{".validate":"newData.isString() && newData.val().length < 40 && root.child('dev').child(newData.val()).child(auth.uid).exists()"},
       "$other":{".validate":false}},
+    "ban":{"$pub":{
+      ".write":"auth != null && ((root.child('g2').child($gid).child('meta').child('o').exists() && root.child('dev').child(root.child('g2').child($gid).child('meta').child('o').val()).child(auth.uid).exists()) || (auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true) || (!newData.exists() && !root.child('g2').child($gid).child('meta').exists()))",
+      ".validate":"$pub.matches(/^[0-9a-f]{16}$/) && newData.isString() && newData.val().length < 40"}},
     "m":{"$mid":{
-      ".write":"auth != null && ((data.exists() && root.child('dev').child(data.child('o').val()).child(auth.uid).exists()) || (!data.exists() && newData.exists() && data.parent().parent().child('meta').exists() && root.child('dev').child(newData.child('o').val()).child(auth.uid).exists()) || (data.exists() && !newData.exists() && data.child('t').val() < now - 2592000000))",
+      ".write":"auth != null && ((data.exists() && root.child('dev').child(data.child('o').val()).child(auth.uid).exists()) || (!data.exists() && newData.exists() && data.parent().parent().child('meta').exists() && root.child('dev').child(newData.child('o').val()).child(auth.uid).exists() && !root.child('g2').child($gid).child('meta').parent().child('ban').child(newData.child('o').val()).exists()) || (data.exists() && !newData.exists() && data.child('t').val() < now - 2592000000) || (data.exists() && !newData.exists() && ((root.child('g2').child($gid).child('meta').child('o').exists() && root.child('dev').child(root.child('g2').child($gid).child('meta').child('o').val()).child(auth.uid).exists()) || (auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true))))",
       ".validate":"newData.hasChildren(['o','t','iv','ct']) && (!data.exists() || (newData.child('o').val() === data.child('o').val() && data.child('t').val() < now - 8000))",
       "o":{".validate":"newData.isString() && newData.val().length < 40"},
       "t":{".validate":"newData.val() === now"},
@@ -2738,6 +2746,18 @@ var RULES = {rules:{
       "t":{".validate":"newData.val() === now"},
       "j":{".validate":"newData.isString() && newData.val().length < 20000"},
       "$other":{".validate":false}}},
+  "ps":{
+    ".read":"auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
+    "$pub":{
+      ".write":"auth != null && ((newData.exists() && root.child('dev').child($pub).child(auth.uid).exists() && !root.child('xp').child($pub).exists()) || (!newData.exists() && (auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true)))",
+      ".validate":"newData.hasChildren(['t','j']) && (!data.exists() || data.child('t').val() < now - 60000)",
+      "t":{".validate":"newData.val() === now"},
+      "j":{".validate":"newData.isString() && newData.val().length < 8000"},
+      "$other":{".validate":false}}},
+  "xp":{"$pub":{
+    ".read":"auth != null",
+    ".write":"auth != null && root.child('du').child(auth.uid).exists() && root.child('admins').child(root.child('du').child(auth.uid).val()).val() === true",
+    ".validate":"$pub.matches(/^[0-9a-f]{16}$/) && newData.val() === now"}},
   "qoff":{
     ".read":"auth != null",
     "$code":{
@@ -3053,6 +3073,7 @@ async function syncProfile(force){
       fresh = true;
       raw = await fbCall("u2/" + p.pub + "/" + p.sec, "GET");
       if(raw){ var o = await unseal(p.key, raw); if(o) changed = mergeRemote(o); if(rv != null) setProfRev(p, rv); }
+      if(!raw && await fbCall("xp/" + p.pub, "GET").catch(function(){ return null; })){ profileDeleted(); return false; }
       if(!raw) await fbCall("ux/" + p.sec, "PUT", p.pub);   /* re-point the lookup first: allowed only while the old copy is gone */
     }
     if(dirty || !raw) await putProfile(p, !raw);
@@ -3065,6 +3086,7 @@ async function syncProfile(force){
     if(!$("sync").hidden) renderProfile();
     if(changed){ if(store.groups.length && cur === "groups") openGroup(store.groups[0]); else renderCurrent(); }
     profBusy = false;
+    psPush().catch(function(){});
     await syncAll(true);
     return true;
   }catch(e){
@@ -3081,6 +3103,7 @@ async function profileEnter(mode){
   if(!hasServer()){ pmsg("Sync is not set up in this copy of the app yet.", true); return; }
   var name = $("pfName").value.trim(), pass = $("pfPass").value;
   if(!/^[A-Za-z0-9_.-]{3,20}$/.test(name)){ pmsg("Username must be 3 to 20 characters: letters, numbers, dot, dash or underscore (no spaces).", true); return; }
+  if(mode === "create" && badName(name)){ pmsg(BADMSG, true); return; }
   if(pass.length < 8){ pmsg("Use a password of at least 8 characters. It cannot be recovered, so pick one you will remember.", true); return; }
   var waitP = allow(mode === "create" ? "pc" : "ps", mode === "create" ? 3 : 8, mode === "create" ? 3600000 : 600000);
   if(waitP){ pmsg("Too many " + (mode === "create" ? "new profiles" : "sign-in attempts") + " from this device. Try again in about " + waitP + " minute" + (waitP === 1 ? "" : "s") + ".", true); return; }
@@ -3155,6 +3178,7 @@ async function dropGroup(gid, all){
   try{
     for(var id in all){ if(own(all, id)) await fbCall("g2/" + gid + "/m/" + id, "DELETE"); }
     await fbCall("g2/" + gid + "/meta", "DELETE");
+    await fbCall("g2/" + gid + "/ban", "DELETE").catch(function(){});
   }catch(e){}
 }
 function forgetGroup(note){
@@ -3288,6 +3312,8 @@ async function enterGroup(mode){
   if(name.length < 2 || name.length > 40){ gmsg("Group name must be 2 to 40 characters.", true); return; }
   if(pass.length < (mode === "create" ? 8 : 6)){ gmsg("Use a group password of at least 8 characters.", true); return; }
   if(!validUser(user)){ gmsg("Username must be 2 to 20 characters: letters, numbers, spaces, dot, dash or underscore.", true); return; }
+  if(badName(user)){ gmsg("Please pick a different username. That one isn't allowed.", true); return; }
+  if(mode === "create" && badName(name)){ gmsg("Please pick a different group name. That one isn't allowed.", true); return; }
   var waitG = allow("g", 8, 600000) || (mode === "create" ? allow("gc", 3, 86400000) : 0);
   if(waitG){ gmsg("Too many group attempts from this device. Try again in about " + (waitG > 90 ? Math.ceil(waitG / 60) + " hours" : waitG + " minutes") + ".", true); return; }
   gmsg("Working... (this takes a second or two)", false);
@@ -3303,14 +3329,15 @@ async function enterGroup(mode){
     if(mode === "create"){
       if(meta){ gmsg("A group with that name and password already exists. Tap Join instead.", true); return; }
       await authToken();
-      var gup = {}; gup["g2/" + dk.id + "/meta"] = {c:SV}; gup["rl/" + store.auth.uid + "/g"] = SV;
+      var gup = {}; gup["g2/" + dk.id + "/meta"] = {c:SV, o:store.profile.pub}; gup["rl/" + store.auth.uid + "/g"] = SV;
       try{ await fbCall("", "PATCH", gup); }
       catch(e3){
         if(!(e3 && (e3.status === 401 || e3.status === 403))) throw e3;
         try{ await fbCall("g2/" + dk.id + "/meta", "PUT", {c:SV}); }   /* older rules without rate stamps */
         catch(e4){ if(e4 && (e4.status === 401 || e4.status === 403)){ gmsg("You created a group a few minutes ago. Wait about 10 minutes before creating another.", true); return; } throw e4; }
       }
-    } else if(!meta){ gmsg("No group found with that name and password. Check both, or tap Create to start it.", true); return; }
+    } else if(meta && await fbCall("g2/" + dk.id + "/ban/" + store.profile.pub, "GET").catch(function(){ return null; })){ gmsg("You were removed from this group, so you can't rejoin it. Ask the person who made the group to let you back in.", true); return; }
+    else if(!meta){ gmsg("No group found with that name and password. Check both, or tap Create to start it.", true); return; }
     for(var mid0 in all){
       if(!own(all, mid0)) continue;
       var o = await unseal(dk.key, all[mid0]);
@@ -3360,6 +3387,7 @@ $("gRenameBtn").onclick = async function(){
   var nu = $("gRename").value.trim().replace(/\s+/g, " ");
   if(!validUser(nu)){ rmsg("Username must be 2 to 20 characters: letters, numbers, spaces, dot, dash or underscore.", true); return; }
   if(nu === g.user){ rmsg("That is already your username.", true); return; }
+  if(badName(nu)){ rmsg("Please pick a different username. That one isn't allowed.", true); return; }
   var left = renameLeft(g);
   if(left > 0){ rmsg("You can change your username once every 4 hours. Try again in " + fmtLeft(left) + ".", true); return; }
   renaming = true; $("gRenameBtn").disabled = true; rmsg("Saving...", false);
@@ -3606,13 +3634,19 @@ async function openGroup(g){
 async function refreshGroup(push, checkGone){
   var g = curGroup; if(!g) return;
   try{
-    if(push) await pushGroup(g);
+    if(push){ try{ await pushGroup(g); }catch(e0){ if(!(e0 && (e0.status === 401 || e0.status === 403))) throw e0; } }
     var all = await groupMembersRaw(g.gid), out = [];
+    var gx = await fbCall("g2/" + g.gid + "/meta", "GET").catch(function(){ return null; });
+    grpMeta[g.gid] = gx || {};
+    if(!all[g.mid] && store.profile && await fbCall("g2/" + g.gid + "/ban/" + store.profile.pub, "GET").catch(function(){ return null; })){
+      forgetGroup("You were removed from this group. You can join or create a different one."); return;
+    }
+    grpBans[g.gid] = canManage(g) ? (await fbCall("g2/" + g.gid + "/ban", "GET").catch(function(){ return null; }) || {}) : {};
     if(checkGone){
       if(groupExpired(all)){ await dropGroup(g.gid, all); forgetGroup("Your group had no activity for 30 days, so it was deleted. You can create or join another."); return; }
       if(!Object.keys(all).length && !(await fbCall("g2/" + g.gid + "/meta", "GET"))){ forgetGroup("Your group no longer exists on the server. You can create or join another."); return; }
     }
-    for(var mid in all){ if(!own(all, mid)) continue; var o = cleanMember(await unseal(g.key, all[mid]), mid); if(o) out.push(o); }
+    for(var mid in all){ if(!own(all, mid)) continue; var o = cleanMember(await unseal(g.key, all[mid]), mid); if(o){ o.pub = String(all[mid].o || ""); out.push(o); } }
     if(curGroup !== g) return;
     members = out; grpCache[g.gid] = {m:out, at:Date.now()};
     $("gSync").textContent = "Updated " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
@@ -3691,12 +3725,14 @@ function renderBoard(){
     if(!m.h.m) parts.push(m.m + " mastered");
     if(m.ts) parts.push("last synced " + new Date(m.ts).toLocaleDateString());
     body.appendChild(el("p","hint", parts.join(" · ")));
+    if(canManage(curGroup) && m.id !== mid && m.pub) body.appendChild(removeBtn(curGroup, m));
     var hid = SHARE.filter(function(x){ return m.h[x[0]]; }).map(function(x){ return x[1].toLowerCase(); });
     if(hid.length) body.appendChild(el("p","hint lbhidden", (m.id === mid ? "You are" : m.u + " is") + " not sharing: " + hid.join(", ") + "."));
     if(!m.h.d) DIDS.slice().forEach(function(k){ var p = m.d[k]; if(p[1]) body.appendChild(bar(DOMAINS[k], p[0], p[1], pct(p[0],p[1]) + "% (" + p[1] + ")", p[1] >= 5 ? level(p[0]/p[1]) : "")); });
     if(m.w.length) body.appendChild(el("p","hint","Weakest topics: " + m.w.map(function(x){ return x[0] + " " + x[1] + "%"; }).join(", ")));
     d.appendChild(body); box.appendChild(d);
   });
+  paintBans();
   $("boardNote").textContent = list.length ? (board === "acc" ? "Accuracy ranks people once they have answered " + MIN_ACC + " questions. Tap a name for their breakdown." : board === "r250" ? "Accuracy on each person's most recent 250 answers in this course, so it shows how they are doing now. Ranks people once they have " + MIN_ACC + " answers. Tap a name for their breakdown." : "Tap a name for their breakdown.") : "No members yet.";
 }
 $("gQRBtn").onclick = function(){
@@ -3919,7 +3955,7 @@ function usBump(kind, c, n){
 }
 var usPushedAt = 0;
 async function usPush(){
-  qdPush().catch(function(){});
+  qdPush().catch(function(){}); psPush().catch(function(){});
   var u = store.us;
   if(!u || !u.dirty || !hasServer() || Date.now() - usPushedAt < 270000) return;
   try{
@@ -3996,6 +4032,26 @@ function openReport(o){
 
 
 
+
+/* ---------- light name filter (usernames and group names only; passwords and reports are never filtered) ---------- */
+var BADW = ["fuck","fuk","fck","shit","bitch","cunt","nigger","nigga","faggot","fag","dick","cock","pussy","penis","vagina","whore","slut","bastard","asshole","jackass","dumbass","motherf","retard","rape","rapist","porn","nazi","hitler","kkk","tits","boob","cum","jizz","dildo","anal","anus","twat","wank","spic","chink","kike","gook","wetback","tranny","dyke","coon","negro","pedo","molest","sex","horny","milf","hoe","thot","ass","phuck","phuk","sexy"];
+var BADX = {ass:1, cum:1, hoe:1, fag:1, sex:1, anal:1, tits:1, coon:1, dick:1, cock:1, spic:1, kike:1, gook:1, rape:1, anus:1, sexy:1, nazi:1, thot:1, milf:1, dyke:1};   /* short words: only as a whole word, so names like Cassie, Dickson or Scunthorpe still work */
+var BADOK = ["class","glass","grass","pass","bass","mass","assist","assign","assess","asset","cumulative","document","circum","sextant","sussex","essex","hancock","peacock","shuttlecock","dickens","analys","canal","therapist","grape","drape","scrape","hoek","shoe","scunthorpe","matsushita","shitake","shiitake","penistone"];
+function badName(n){
+  var t = String(n || "").toLowerCase().replace(/[0]/g,"o").replace(/[1!|]/g,"i").replace(/3/g,"e").replace(/[4@]/g,"a").replace(/[5$]/g,"s").replace(/7/g,"t").replace(/8/g,"b");
+  var words = t.split(/[^a-z]+/).filter(Boolean), joined = words.join("");
+  var squeeze = joined.replace(/(.)\1+/g, "$1");
+  return BADW.some(function(w){
+    if(BADX[w]) return words.some(function(x){ return x === w || x === w + "s" || x.replace(/(.)\1+/g, "$1") === w; });
+    return [joined, squeeze].some(function(h){
+      var i = h.indexOf(w);
+      while(i >= 0){ if(!BADOK.some(function(ok){ var j = h.indexOf(ok); return j >= 0 && j <= i && j + ok.length >= i + w.length; })) return true; i = h.indexOf(w, i + 1); }
+      return false;
+    });
+  });
+}
+var BADMSG = "Please pick a different name. That one isn't allowed.";
+
 /* ---------- most recent 250 answers per course (for the Last 250 leaderboard) ---------- */
 function cleanR250(o){
   var out = {};
@@ -4007,6 +4063,44 @@ function r250Bump(q, ok){
   if(!store.r250 || typeof store.r250 !== "object") store.r250 = cleanR250(null);
   var x = store.r250[q.d] || (store.r250[q.d] = {s:"", t:0});
   x.s = (x.s + (ok ? "1" : "0")).slice(-250); x.t = Date.now();
+}
+
+
+/* ---------- stats summary the admin can see (profile name, group names, study numbers; never passwords) ---------- */
+function psPayload(){
+  var p = store.profile; if(!p) return null;
+  var full = {}; SHARE.forEach(function(x){ full[x[0]] = 1; });
+  var sh0 = store.share, o = {n:p.name.slice(0, 24), c:{}, g:{}};
+  store.share = full;
+  try{
+    CIDS.forEach(function(c){
+      var x = myPayload(p.name, c), lab = {n:0, c:0}, md = {n:0, c:0};
+      ALLBANK.forEach(function(q){ if(q.lab && q.d === c){ var r = store.rec[q.id]; if(r){ lab.n += r.n; lab.c += r.c; } } });
+      Object.keys(store.acr || {}).forEach(function(k){ if(new RegExp("^md:" + c + ":[a-z0-9]+$").test(k)){ md.n += store.acr[k].n || 0; md.c += store.acr[k].c || 0; } });
+      o.c[c] = {a:x.a || 0, c:x.c || 0, s:x.s || 0, m:x.m || 0, w:(x.w || []).slice(0, 5), r:x.r || null, lab:lab, md:md};
+      var g = store.cg[c].groups[0]; if(g) o.g[c] = {n:String(g.name).slice(0, 40), u:String(g.user).slice(0, 20)};
+    });
+  } finally { store.share = sh0; }
+  return o;
+}
+var psPushedAt = 0, psLast = "", psTimer = null;
+async function psPush(){
+  var p = store.profile;
+  if(!p || !hasServer()) return;
+  var j = JSON.stringify(psPayload());
+  if(j === psLast || j.length > 7900) return;
+  var wait = 65000 - (Date.now() - psPushedAt);
+  if(wait > 0){ if(!psTimer) psTimer = setTimeout(function(){ psTimer = null; psPush().catch(function(){}); }, wait); return; }
+  psPushedAt = Date.now();
+  try{ await authToken(); await fbCall("ps/" + p.pub, "PUT", {t:SV, j:j}); psLast = j; }
+  catch(e){ if(!psTimer) psTimer = setTimeout(function(){ psTimer = null; psPush().catch(function(){}); }, 66000); }
+}
+function profileDeleted(){
+  store.profile = null; store.profRev = {}; store.profHash = ""; store.adminOk = "";
+  CIDS.forEach(function(c){ store.cg[c].groups = []; });
+  save();
+  syncNote("Your Sync Profile was deleted by the app's admin. Your progress is still saved on this device, and you can create a new Sync Profile if you want one.");
+  if(cur === "sync") renderProfile(); else if(cur === "group" || cur === "groups") nav("home");
 }
 
 /* ---------- anonymous per-question answer counts (code, tries, correct, which options were picked) ---------- */
@@ -4642,8 +4736,207 @@ function paintRemoved(){
   box.appendChild(det);
 }
 
+
+/* ---------- removing group members (group creator or admin) ---------- */
+var grpMeta = {}, grpBans = {};
+function isAdminHere(){ return !!(store.profile && store.adminOk === store.profile.pub); }
+function canManage(g){ if(!g || !store.profile) return false; var mt = grpMeta[g.gid] || {}; return mt.o === store.profile.pub || isAdminHere(); }
+function removeBtn(g, m){
+  var row = el("div","row"), b = el("button","btn","Remove " + m.u + " from the group"); b.type = "button"; b.style.borderColor = "var(--bad)"; b.style.color = "var(--bad)";
+  b.onclick = async function(){
+    if(b.dataset.armed !== "1"){ b.dataset.armed = "1"; b.textContent = "Tap again to remove " + m.u; setTimeout(function(){ b.dataset.armed = ""; b.textContent = "Remove " + m.u + " from the group"; }, 4000); return; }
+    b.disabled = true;
+    try{ await kickMember(g.gid, m.id, m.pub, m.u); refreshGroup(false); }
+    catch(e){ b.disabled = false; b.textContent = "Could not remove. Make sure the latest database rules are published."; }
+  };
+  row.appendChild(b); return row;
+}
+async function kickMember(gid, mid, pub, name){
+  await authToken();
+  var up = {}; up["g2/" + gid + "/ban/" + pub] = String(name || "member").slice(0, 39); up["g2/" + gid + "/m/" + mid] = null;
+  await fbCall("", "PATCH", up);
+  if(grpBans[gid]) grpBans[gid][pub] = String(name || "member").slice(0, 39);
+}
+function paintBans(){
+  var box = $("gBans"), g = curGroup; if(!box) return;
+  var bans = g && canManage(g) ? grpBans[g.gid] || {} : {}, pubs = Object.keys(bans);
+  box.hidden = !pubs.length; box.textContent = "";
+  if(!pubs.length) return;
+  box.appendChild(el("span","label","Removed members (" + pubs.length + ")"));
+  box.appendChild(el("p","hint","They can't rejoin with the invite link or password unless you let them back in."));
+  pubs.forEach(function(p){
+    var r = el("div","row"); r.style.alignItems = "center"; r.appendChild(el("span","", String(bans[p])));
+    var b = el("button","btn","Let back in"); b.type = "button";
+    b.onclick = async function(){ b.disabled = true; try{ await fbCall("g2/" + g.gid + "/ban/" + p, "DELETE"); delete bans[p]; paintBans(); }catch(e){ b.disabled = false; b.textContent = "Could not change"; } };
+    r.appendChild(b); box.appendChild(r);
+  });
+}
+
+/* ---------- admin: every group ---------- */
+var admGroups = null;
+async function loadAdmGroups(){
+  var list = await fbQuery("g2", "shallow=true").catch(function(){ return {}; }) || {};
+  var names = await fbCall("names", "GET").catch(function(){ return null; }) || {}, who = {};
+  Object.keys(names).forEach(function(k){ if(typeof names[k] === "string") who[names[k]] = k.replace(/^nf~/, ""); });
+  var out = [];
+  var ids = Object.keys(list);
+  for(var i = 0; i < ids.length; i++){
+    var g = await fbCall("g2/" + ids[i], "GET").catch(function(){ return null; });
+    if(!g || !g.meta) continue;
+    var ms = Object.keys(g.m || {}).map(function(mid){ var x = g.m[mid] || {}; return {mid:mid, pub:String(x.o || ""), t:+x.t || 0, name:who[x.o] || ""}; });
+    var last = 0; ms.forEach(function(m){ if(m.t > last) last = m.t; });
+    out.push({gid:ids[i], c:+g.meta.c || 0, ownerPub:String(g.meta.o || ""), owner:g.meta.o ? (who[g.meta.o] || "a profile that no longer exists") : "", m:ms, ban:g.ban || {}, last:last});
+  }
+  out.sort(function(a, b){ return b.last - a.last; });
+  admGroups = out;
+}
+function paintAdmGroups(){
+  var box = $("admGroups"); if(!box) return;
+  box.hidden = false; box.textContent = "";
+  var hd = el("div","qhead"); hd.appendChild(el("h2","","Study groups"));
+  var rf = el("button","btn","Reload"); rf.type = "button"; rf.onclick = function(){ admGroups = null; paintAdmGroups(); }; hd.appendChild(rf); box.appendChild(hd);
+  box.appendChild(el("p","hint","Group names, passwords and group usernames are encrypted, so groups show by when they were made and members show by their Sync Profile name. If you're in a group yourself, you can also remove people from its leaderboard screen."));
+  if(!admGroups){ box.appendChild(el("p","sub","Loading groups...")); loadAdmGroups().then(paintAdmGroups).catch(function(){ box.appendChild(el("p","sub","Could not load groups. Make sure the latest database rules are published.")); }); return; }
+  if(!admGroups.length){ box.appendChild(el("p","sub","No groups yet.")); return; }
+  var inp = el("input",""); inp.type = "search"; inp.placeholder = "Find a member by Sync Profile name..."; inp.className = "admsearchbox"; inp.setAttribute("aria-label","Find a member");
+  var wrap = el("div","admsearch"); wrap.appendChild(inp); box.appendChild(wrap);
+  var listBox = el("div","stack"); box.appendChild(listBox);
+  var draw = function(){
+    var term = inp.value.trim().toLowerCase(); listBox.textContent = "";
+    var shown = admGroups.filter(function(g){ return !term || g.m.some(function(m){ return m.name.indexOf(term) >= 0; }) || g.owner.indexOf(term) >= 0; });
+    if(!shown.length) listBox.appendChild(el("p","sub","No group has a member by that name."));
+    shown.forEach(function(g){
+      var d = el("details","admcard"), sm = el("summary","");
+      sm.style.cursor = "pointer";
+      sm.appendChild(el("b","", "Group made " + (g.c ? new Date(g.c).toLocaleDateString() : "?") + " · " + g.m.length + " member" + (g.m.length === 1 ? "" : "s")));
+      sm.appendChild(el("span","hint", " · " + (g.last ? "last active " + fmtWhen(g.last) : "no activity") + (g.owner ? " · made by " + g.owner : "")));
+      d.appendChild(sm);
+      if(term) d.open = true;
+      g.m.sort(function(a, b){ return b.t - a.t; }).forEach(function(m){
+        var r = el("div","row"); r.style.alignItems = "center"; r.style.justifyContent = "space-between";
+        r.appendChild(el("span","", (m.name || "Unknown profile") + (m.pub && m.pub === g.ownerPub ? " (creator)" : "") + " · " + (m.t ? "active " + fmtWhen(m.t) : "")));
+        var b = el("button","btn","Remove"); b.type = "button"; b.style.borderColor = "var(--bad)"; b.style.color = "var(--bad)";
+        b.onclick = async function(){
+          if(b.dataset.armed !== "1"){ b.dataset.armed = "1"; b.textContent = "Tap again"; setTimeout(function(){ b.dataset.armed = ""; b.textContent = "Remove"; }, 4000); return; }
+          b.disabled = true;
+          try{ await kickMember(g.gid, m.mid, m.pub, m.name || "member"); g.m = g.m.filter(function(x){ return x !== m; }); g.ban[m.pub] = m.name || "member"; draw(); }
+          catch(e){ b.disabled = false; b.textContent = "Could not remove"; }
+        };
+        r.appendChild(b); d.appendChild(r);
+      });
+      var bans = Object.keys(g.ban || {});
+      if(bans.length){
+        d.appendChild(el("span","label","Removed (" + bans.length + ")"));
+        bans.forEach(function(p){
+          var r = el("div","row"); r.style.alignItems = "center"; r.appendChild(el("span","hint", String(g.ban[p])));
+          var b = el("button","btn","Let back in"); b.type = "button";
+          b.onclick = async function(){ b.disabled = true; try{ await fbCall("g2/" + g.gid + "/ban/" + p, "DELETE"); delete g.ban[p]; draw(); }catch(e){ b.disabled = false; b.textContent = "Could not change"; } };
+          r.appendChild(b); d.appendChild(r);
+        });
+      }
+      listBox.appendChild(d);
+    });
+  };
+  inp.oninput = draw; draw();
+}
+
+
+/* ---------- admin: Sync Profiles ---------- */
+var admProfs = null, admProfOpen = null;
+async function loadAdmProfiles(){
+  var res = await Promise.all([fbCall("names", "GET").catch(function(){ return null; }), fbCall("ps", "GET").catch(function(){ return null; }), fbCall("ut", "GET").catch(function(){ return null; })]);
+  var names = res[0] || {}, ps = res[1] || {}, ut = res[2] || {}, by = {};
+  Object.keys(names).forEach(function(k){ var pub = names[k]; if(typeof pub === "string" && /^[0-9a-f]{16}$/.test(pub) && ut[pub]) by[pub] = {pub:pub, name:k.replace(/^nf~/, ""), last:+ut[pub] || 0}; });
+  Object.keys(ps).forEach(function(pub){
+    var x = null; try{ x = JSON.parse(ps[pub].j); }catch(e){}
+    if(!x) return;
+    var e = by[pub] || (by[pub] = {pub:pub, name:String(x.n || "").toLowerCase(), last:+ut[pub] || 0});
+    e.st = x; e.stAt = +ps[pub].t || 0;
+  });
+  admProfs = Object.keys(by).map(function(k){ return by[k]; }).sort(function(a, b){ return b.last - a.last; });
+}
+function profGroups(e){ var g = (e.st && e.st.g) || {}; return CIDS.filter(function(c){ return g[c]; }).map(function(c){ return {c:c, n:g[c].n, u:g[c].u}; }); }
+function paintAdmProfiles(){
+  var box = $("admProfiles"); if(!box) return;
+  box.hidden = false; box.textContent = "";
+  var hd = el("div","qhead"); hd.appendChild(el("h2","","Sync Profiles"));
+  var rf = el("button","btn","Reload"); rf.type = "button"; rf.onclick = function(){ admProfs = null; paintAdmProfiles(); }; hd.appendChild(rf); box.appendChild(hd);
+  box.appendChild(el("p","hint","Search by Sync Profile username or by group name. Stats show up once a person has opened the updated app while signed in; they refresh about every 10 minutes while the app is in use. Passwords are never sent to anyone."));
+  if(!admProfs){ box.appendChild(el("p","sub","Loading profiles...")); loadAdmProfiles().then(paintAdmProfiles).catch(function(){ box.appendChild(el("p","sub","Could not load profiles. Make sure the latest database rules are published.")); }); return; }
+  var row = el("div","admsearch"), inp = el("input",""); inp.type = "search"; inp.placeholder = "Username or group name..."; inp.setAttribute("aria-label","Search profiles"); row.appendChild(inp); box.appendChild(row);
+  var info = el("p","hint",""), list = el("div","admres"), more = el("button","linkbtn","Show more"); more.type = "button";
+  box.appendChild(info); box.appendChild(list); box.appendChild(more);
+  var view = el("div","stack admview"); view.id = "admProfView"; view.hidden = true; box.appendChild(view);
+  var shown = 30;
+  var draw = function(){
+    var t = inp.value.trim().toLowerCase();
+    var hits = admProfs.filter(function(e){ return !t || e.name.indexOf(t) >= 0 || profGroups(e).some(function(g){ return String(g.n).toLowerCase().indexOf(t) >= 0 || String(g.u).toLowerCase().indexOf(t) >= 0; }); });
+    info.textContent = hits.length + " profile" + (hits.length === 1 ? "" : "s") + (t ? " match" : " · most recently active first");
+    list.textContent = "";
+    hits.slice(0, shown).forEach(function(e){
+      var b = el("button","admrow"); b.type = "button";
+      var gs = profGroups(e);
+      b.appendChild(el("b","", e.name + (e.last ? " · active " + fmtWhen(e.last) : "")));
+      b.appendChild(el("span","", (gs.length ? "Groups: " + gs.map(function(g){ return g.n + " (" + SHORT[g.c] + ")"; }).join(", ") : "No group") + (e.st ? "" : " · no stats yet")));
+      b.onclick = function(){ showAdmProf(e); view.scrollIntoView({block:"start", behavior:"smooth"}); };
+      list.appendChild(b);
+    });
+    more.hidden = hits.length <= shown;
+  };
+  inp.oninput = function(){ shown = 30; draw(); };
+  more.onclick = function(){ shown += 30; draw(); };
+  draw();
+  if(admProfOpen){ var e0 = admProfs.filter(function(x){ return x.pub === admProfOpen; })[0]; if(e0) showAdmProf(e0); }
+}
+function showAdmProf(e){
+  var box = $("admProfView"); if(!box) return;
+  admProfOpen = e.pub; box.hidden = false; box.textContent = "";
+  var top = el("div","qhead"); top.appendChild(el("h2","", e.name)); var cl = el("button","btn","Close"); cl.type = "button"; cl.onclick = function(){ box.hidden = true; admProfOpen = null; }; top.appendChild(cl); box.appendChild(top);
+  box.appendChild(el("p","hint", (e.last ? "Last synced " + fmtWhen(e.last) : "No recent sync") + (e.stAt ? " · stats from " + fmtWhen(e.stAt) : "")));
+  var gs = profGroups(e);
+  box.appendChild(el("span","label","Groups"));
+  box.appendChild(el("p","", gs.length ? gs.map(function(g){ return SHORT[g.c] + ": " + g.n + " (shows as " + g.u + ")"; }).join(" · ") : "Not in a group."));
+  if(!e.st) box.appendChild(el("p","hint","No stats yet. They appear after this person opens the updated app while signed in."));
+  else CIDS.forEach(function(c){
+    var x = e.st.c && e.st.c[c]; if(!x || !(x.a || x.s || (x.md && x.md.n))) return;
+    box.appendChild(el("span","label", COURSES.filter(function(k){ return k.id === c; })[0].name));
+    var tiles = el("div","tiles admtiles");
+    [[x.a, "Questions answered"], [x.a ? pct(x.c, x.a) + "%" : "-", "Accuracy"], [x.r && x.r[1] ? pct(x.r[0], x.r[1]) + "%" : "-", "Last " + (x.r && x.r[1] ? x.r[1] : 250)], [fmtTime(x.s || 0), "Study time"], [x.m, "Mastered"],
+     [x.lab && x.lab.n ? pct(x.lab.c, x.lab.n) + "% of " + x.lab.n : "-", "Hands-on"], [x.md && x.md.n ? pct(x.md.c, x.md.n) + "% of " + x.md.n : "-", "Math drill"]].forEach(function(t){
+      var d = el("div","tile"); d.appendChild(el("b","", String(t[0]))); d.appendChild(el("span","", t[1])); tiles.appendChild(d);
+    });
+    box.appendChild(tiles);
+    if(x.w && x.w.length) box.appendChild(el("p","hint","Weakest topics: " + x.w.map(function(w){ return w[0] + " " + w[1] + "% (" + w[2] + ")"; }).join(", ")));
+  });
+  var br = el("div","row"), msg = el("p","hint","");
+  var del = el("button","btn","Delete this Sync Profile"); del.type = "button"; del.style.borderColor = "var(--bad)"; del.style.color = "var(--bad)";
+  del.onclick = async function(){
+    if(del.dataset.armed !== "1"){ del.dataset.armed = "1"; del.textContent = "Tap again to delete " + e.name + "'s profile"; setTimeout(function(){ del.dataset.armed = ""; del.textContent = "Delete this Sync Profile"; }, 4000); return; }
+    del.disabled = true; msg.textContent = "Deleting...";
+    try{
+      await admDeleteProfile(e);
+      admProfs = admProfs.filter(function(x){ return x !== e; }); admProfOpen = null;
+      paintAdmProfiles();
+      var inf = $("admProfiles").querySelector(".admres"); if(inf) inf.parentNode.insertBefore(el("p","admmsg", e.name + "'s Sync Profile was deleted."), inf);
+    }catch(err){ del.disabled = false; msg.textContent = "Could not delete it. Make sure the latest database rules are published."; }
+  };
+  br.appendChild(del); box.appendChild(br); box.appendChild(msg);
+  box.appendChild(el("p","hint","Deleting removes their synced progress from the server, takes them out of every group and frees up the username. Their app signs out on its next sync; anything saved on their own device stays there, and they can make a new profile."));
+}
+async function admDeleteProfile(e){
+  var gl = await fbQuery("g2", "shallow=true").catch(function(){ return {}; }) || {}, ids = Object.keys(gl);
+  for(var i = 0; i < ids.length; i++){
+    var ms = await fbCall("g2/" + ids[i] + "/m", "GET").catch(function(){ return null; }) || {};
+    for(var mid in ms){ if(own(ms, mid) && ms[mid] && ms[mid].o === e.pub) await fbCall("g2/" + ids[i] + "/m/" + mid, "DELETE"); }
+  }
+  var up = {}; up["xp/" + e.pub] = SV; up["u2/" + e.pub] = null; up["ps/" + e.pub] = null; up["dev/" + e.pub] = null; up["ut/" + e.pub] = null;
+  var nk = nameKey(e.name), owner = await fbCall("names/" + nk, "GET").catch(function(){ return null; });
+  if(owner === e.pub) up["names/" + nk] = null;
+  await fbCall("", "PATCH", up);
+}
+
 /* ---------- admin sub-tabs ---------- */
-var ADM_TABS = [["ov","Overview",["admHead","admUsage"]],["rep","Reports",["admReports"]],["q","Questions",["admLookup"]],["hid","Hidden & archived",["admHidden"]],["err","Errors",["admErrors"]]];
+var ADM_TABS = [["ov","Overview",["admHead","admUsage"]],["rep","Reports",["admReports"]],["q","Questions",["admLookup"]],["hid","Hidden & archived",["admHidden"]],["prof","Profiles",["admProfiles"]],["grp","Groups",["admGroups"]],["err","Errors",["admErrors"]]];
 var admTabCur = "ov", admErrN = 0;
 function admTabLabels(){
   var bar = $("admTabs"); if(!bar) return;
@@ -4661,6 +4954,8 @@ function admTabLabels(){
 function admTab(t){
   if(!ADM_TABS.some(function(x){ return x[0] === t; })) t = "ov";
   admTabCur = t;
+  if(t === "grp" && $("admGroups").hidden) paintAdmGroups();
+  if(t === "prof" && $("admProfiles").hidden) paintAdmProfiles();
   ADM_TABS.forEach(function(x){ x[2].forEach(function(id){ var p = $(id); if(p) p.classList.toggle("admpaneoff", x[0] !== t); }); });
   admTabLabels();
 }
@@ -4972,8 +5267,9 @@ function renderAdminCardsQuiet(){
   for(var i = 0; i < bs.length; i++){ var on = !!(store.qoff && store.qoff[bs[i].dataset.code]); bs[i].textContent = on ? "Show question again" : "Hide question while under review"; bs[i].classList.toggle("primary", !on); bs[i].closest(".admcard").classList.toggle("admoff", on); }
 }
 async function renderAdmin(){
-  var head = $("admHead"); ["admUsage","admReports","admLookup","admHidden","admErrors"].forEach(function(id){ $(id).hidden = true; });
-  $("admTabs").hidden = true; ["admHead","admUsage","admReports","admLookup","admHidden","admErrors"].forEach(function(id){ $(id).classList.remove("admpaneoff"); });
+  var head = $("admHead"); ["admUsage","admReports","admLookup","admHidden","admErrors","admGroups","admProfiles"].forEach(function(id){ $(id).hidden = true; });
+  admGroups = null; admProfs = null;
+  $("admTabs").hidden = true; ["admHead","admUsage","admReports","admLookup","admHidden","admErrors","admGroups","admProfiles"].forEach(function(id){ $(id).classList.remove("admpaneoff"); });
   head.textContent = "";
   if(!hasServer()){ head.appendChild(el("p","sub","Sync is not set up in this copy of the app.")); return; }
   if(!store.profile){ head.appendChild(el("p","sub","Sign in to your Sync Profile on the Sync tab first.")); return; }
